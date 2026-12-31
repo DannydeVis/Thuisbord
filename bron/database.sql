@@ -93,10 +93,11 @@ alter table thuisbord.afspraak enable row level security;
 alter table thuisbord.instelling enable row level security;
 
 -- Bij elke wijziging gaat de versie omhoog, zodat bord en telefoons weten dat er iets nieuws is.
+-- De "where" moet erbij: Supabase weigert van buitenaf een update zonder where.
 create function thuisbord.nieuwe_versie() returns trigger
 language plpgsql set search_path = '' as $$
 begin
-  update thuisbord.stand set versie = versie + 1;
+  update thuisbord.stand set versie = versie + 1 where id = true;
   return null;
 end $$;
 
@@ -265,7 +266,7 @@ begin
   if a is null or b is null or c is null or not (a < b and b < c) then
     raise sqlstate 'PT400' using message = 'De tijden kloppen niet: eerst de ochtend, dan de avond.';
   end if;
-  update thuisbord.instelling set ochtend_van = a, ochtend_tot = b, avond_van = c;
+  update thuisbord.instelling set ochtend_van = a, ochtend_tot = b, avond_van = c where id = true;
 end $$;
 
 revoke all on all tables in schema thuisbord from public;

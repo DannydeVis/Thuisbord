@@ -77,7 +77,7 @@ b,strong,h1,h2{font-weight:800}
 .tafel,.gras{position:absolute;left:0;bottom:0}
 .eten{position:absolute;left:22px;top:22px;width:360px}
 .eten span{display:block;font-size:30px;line-height:1}
-.eten b{display:block;width:204px;margin-top:8px;font-size:47px;line-height:.98}
+.eten b{display:block;width:196px;margin-top:8px;font-size:47px;line-height:.98}
 .breed .eten b{width:366px}.breed .pl{transform:translateY(22px) scale(.72)}
 .gang,.samen{top:512px;height:276px}
 .samen{width:416px}
@@ -267,7 +267,7 @@ var INST = {
   url: (TEST && TEST.url) || 'https://etifamdwqxjfaeaordlr.supabase.co/rest/v1/rpc/thuisbord',
   sleutel: 'sb_publishable_t_6rQ-vNF0WcC9IOCBspEQ_R9harLx3',
   weer: (TEST && TEST.weer) || 'https://api.open-meteo.com/v1/forecast',
-  versie: 'd82450e2b8'
+  versie: '905272522c'
 };
 var code = '', S = null, laatstGelukt = 0;
 
@@ -400,11 +400,11 @@ var AFSPRAAKPLATEN = ['duikbril', 'turnen', 'dans', 'muziek', 'voetbal', 'schoen
 var AFSPRAAKWOORD = [['duikbril', /zwem/], ['turnen', /turn/], ['dans', /dans|ballet/], ['muziek', /muziek|piano|gitaar|viool|zang/], ['voetbal', /voetbal|hockey|tennis|sport/], ['schoen', /gym/], ['taart', /verjaar|jarig/], ['ballon', /feest|partij|vrij|studiedag/], ['tand', /tandarts|ortho|beugel/], ['schaar', /kapper/], ['film', /film|bios/], ['boek', /bieb|bibliotheek|lees/], ['huis', /opa|oma|logeren|bso|opvang/], ['vakantie', /vakantie|strand/], ['tas', /reisje|uitje|excursie|kamp/], ['school', /school|toets/], ['beer', /spelen|speel/]];
 
 /* Het weer en welke jas daarbij hoort. Bron: Open-Meteo. */
-var W = lees('weer'), weerBezig = false;
+var W = lees('weer'), weerBezig = false, weerWacht = 0;
 function haalWeer() {
-  if (weerBezig || !S || !S.plek) return Promise.resolve(false);
+  if (weerBezig || !S || !S.plek || Date.now() < weerWacht) return Promise.resolve(false);
   if (W && Date.now() - W.op < 20 * 6e4) return Promise.resolve(false);
-  weerBezig = true;
+  weerBezig = true; weerWacht = Date.now() + 5 * 6e4; /* lukt het niet, dan pas na 5 minuten weer proberen */
   var u = INST.weer + '?latitude=' + S.plek.lat + '&longitude=' + S.plek.lon + '&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code&timezone=Europe%2FAmsterdam&forecast_days=2';
   return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
     W = { op: Date.now(), nu: { t: j.current.temperature_2m, c: j.current.weather_code, licht: j.current.is_day }, uur: j.hourly.time.map(function (x, i) {

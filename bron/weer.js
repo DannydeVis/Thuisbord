@@ -1,9 +1,9 @@
 /* Het weer en welke jas daarbij hoort. Bron: Open-Meteo. */
-var W = lees('weer'), weerBezig = false;
+var W = lees('weer'), weerBezig = false, weerWacht = 0;
 function haalWeer() {
-  if (weerBezig || !S || !S.plek) return Promise.resolve(false);
+  if (weerBezig || !S || !S.plek || Date.now() < weerWacht) return Promise.resolve(false);
   if (W && Date.now() - W.op < 20 * 6e4) return Promise.resolve(false);
-  weerBezig = true;
+  weerBezig = true; weerWacht = Date.now() + 5 * 6e4; /* lukt het niet, dan pas na 5 minuten weer proberen */
   var u = INST.weer + '?latitude=' + S.plek.lat + '&longitude=' + S.plek.lon + '&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code&timezone=Europe%2FAmsterdam&forecast_days=2';
   return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
     W = { op: Date.now(), nu: { t: j.current.temperature_2m, c: j.current.weather_code, licht: j.current.is_day }, uur: j.hourly.time.map(function (x, i) {
