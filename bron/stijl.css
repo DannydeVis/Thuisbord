@@ -50,6 +50,7 @@ b,strong,h1,h2{font-weight:800}
 .pg{font-size:84px;line-height:1}
 .hoek{position:absolute}
 .kaartje{position:absolute;padding:8px 11px 3px;border-radius:10px;background:#2A1B5E;color:#fff;font-weight:800;line-height:1;white-space:nowrap;transform:rotate(5deg)}
+.lint{background:#0E8A45;text-align:center;padding:7px 4px 3px;transform:rotate(-4deg)}
 .klusrij{position:absolute;white-space:nowrap;font-size:0}
 .klus{position:relative;display:inline-block;vertical-align:top;margin-right:4px;text-align:center;line-height:1;white-space:normal}
 .klus .pl{margin:0 auto}

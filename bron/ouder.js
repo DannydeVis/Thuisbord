@@ -10,11 +10,11 @@ function lijst() {
   var st = metRij(S), h = kop('Papa en mama'), d = nu().dag, open = st.kinderen.filter(function (k) { return k.open > 0; });
   h += '<div class="stand">' + st.kinderen.map(function (k) {
     var nog = st.klusjes.reduce(function (n, c) { return n + ((c.kind == null || c.kind === k.id) && c.klaar.indexOf(k.id) < 0 ? c.cent : 0); }, 0);
-    return '<div style="background:' + KL[k.kleur].wand + ';color:' + KL[k.kleur].diep + '"><b>' + esc(k.naam) + '</b><strong>' + geld(k.basis + k.extra) + '</strong><span>' + (nog ? 'kan nog ' + geld(nog) + '<br>verdienen' : 'alles klaar<br>deze week') + '</span></div>';
+    return '<div style="background:' + KL[k.kleur].wand + ';color:' + KL[k.kleur].diep + '"><b>' + esc(k.naam) + '</b><strong>' + geld(k.basis + k.extra) + '</strong><span>' + 'deze week<br>' + (nog ? 'er kan ' + geld(nog) + ' bij' : 'alles is klaar') + '</span></div>';
   }).join('') + '</div>';
   if (O.melding) h += '<div class="melding' + (O.mis ? ' mis' : '') + '" role="status">' + esc(O.melding) + '</div>';
   if (open.length) h += '<section class="uitbetalen"><h2>Nog uit te betalen</h2><p>' + open.map(function (k) { return esc(k.naam) + ' ' + geld(k.open); }).join(', ') + '</p><button class="groot groen" data-o="betaald">Ik heb het betaald</button></section>';
-  h += '<section><h2>Klusjes deze week</h2>' + st.klusjes.map(function (c) {
+  h += '<section><h2>Klusjes deze week</h2><p class="uitleg">Elk klusje telt 1 keer per week. Maandag begint het opnieuw.</p>' + st.klusjes.map(function (c) {
     var kl = st.kinderen.filter(function (k) { return c.klaar.indexOf(k.id) >= 0; }).map(function (k) { return k.naam; });
     return '<button class="regel" data-o="klusje" data-id="' + c.id + '">' + plaat(c.plaat, 48) + '<span class="wat"><b>' + esc(c.naam) + '</b><small>' + esc(wieTekst(c.kind)) + (kl.length ? '<i>✓ ' + esc(kl.join(' en ')) + '</i>' : '') + '</small></span><strong>' + geld(c.cent) + '</strong>' + PIJL + '</button>';
   }).join('') + (st.klusjes.length ? '' : '<p class="leeg">Er staat nog niks op het bord.</p>') + '<button class="groot paars" data-o="klusje">Klusje erbij</button></section>';

@@ -16,6 +16,8 @@ function deelNu() {
 var VERDER = { ochtend: 'middag', middag: 'avond', avond: 'ochtend' };
 
 function vink_(w, st, nieuw) { return '<svg class="hoek' + (nieuw ? ' plop' : '') + '" width="' + w + '" height="' + w + '" viewBox="0 0 56 56" style="' + st + '"><circle cx="28" cy="28" r="25" fill="#0E8A45" stroke="#fff" stroke-width="5"/><path d="M17 29l8 8 15-17" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+/* klaar voor deze week: vanaf maandag kan het weer */
+function lint(g, st) { return '<span class="kaartje lint" style="font-size:' + g + 'px;' + st + '">maandag weer</span>'; }
 function kaartje(c, g, st) { return '<span class="kaartje" style="font-size:' + g + 'px;' + st + '">' + geld(c) + '</span>'; }
 
 /* ---- dak ---- */
@@ -115,7 +117,7 @@ function verdeel(st) {
 function voorop(l, f) { return l.filter(f).concat(l.filter(function (x) { return !f(x); })); }
 function klusKnop(c, k, breed) {
   var kl = c.klaar.indexOf(k.id) >= 0, p = breed ? 138 : 112;
-  return '<button class="klus" data-doe="klus" data-klus="' + c.id + '" data-kind="' + k.id + '" aria-pressed="' + kl + '" style="width:' + (breed ? 190 : 134) + 'px;font-size:' + (breed ? 28 : 23) + 'px">' + plaat(c.plaat, p) + '<span class="kn">' + esc(c.naam) + '</span>' + (kl ? vink_(breed ? 70 : 60, 'right:0;top:-8px', B.nieuw[c.id + '-' + k.id]) : kaartje(c.cent, breed ? 28 : 24, 'right:0;top:' + (breed ? -4 : -8) + 'px')) + '</button>';
+  return '<button class="klus" data-doe="klus" data-klus="' + c.id + '" data-kind="' + k.id + '" aria-pressed="' + kl + '" style="width:' + (breed ? 190 : 134) + 'px;font-size:' + (breed ? 28 : 23) + 'px">' + plaat(c.plaat, p) + '<span class="kn">' + esc(c.naam) + '</span>' + (kl && c.elke_week ? lint(breed ? 23 : 17, 'left:0;right:0;top:' + (breed ? 99 : 80) + 'px') : '') + (kl ? vink_(breed ? 70 : 60, 'right:0;top:-8px', B.nieuw[c.id + '-' + k.id]) : kaartje(c.cent, breed ? 28 : 24, 'right:0;top:' + (breed ? -4 : -8) + 'px')) + '</button>';
 }
 var SOORT = [[100, 25, 3], [50, 17, 4], [20, 15, 4], [10, 13, 5], [5, 11, 6]];
 function wissel(c) { var u = {}; SOORT.forEach(function (s) { u[s[0]] = Math.floor(c / s[0]); c -= u[s[0]] * s[0]; }); return u; }
@@ -137,7 +139,7 @@ function pot(st, k) {
   };
   stapel(true); if (hoog > 175) stapel(false);
   B.munten[k.id] = vol;
-  var f = Math.min(1, 146 / hoog), y = 288, g = rijen.map(function (r) {
+  var f = Math.min(1, 136 / hoog), y = 288, g = rijen.map(function (r) {
     var s = r[0], R = s[1] * f, stap = R * 2 + 4 * f, h = ''; y -= R;
     r[1].forEach(function (a, i) {
       var x = 92 + (i - (r[1].length - 1) / 2) * stap, fs = s[0] === 100 ? R * 1.5 : R * 1.06;
@@ -147,7 +149,7 @@ function pot(st, k) {
     y -= R + 3 * f; return h;
   }).join('');
   var t = geld(k.basis + k.extra);
-  return '<svg class="pot" width="184" height="306" viewBox="0 0 184 306" role="img" aria-label="' + t + '"><rect x="34" y="2" width="116" height="28" rx="9" fill="' + c.diep + '"/><rect x="7" y="34" width="170" height="268" rx="40" fill="#fff" fill-opacity=".66" stroke="#fff" stroke-width="7"/><g font-weight="800" text-anchor="middle" fill="#6B3E00">' + g + '</g><text x="92" y="98" text-anchor="middle" font-size="' + (t.length > 6 ? 41 : 50) + '" font-weight="800" fill="' + c.diep + '">' + t + '</text><text x="92" y="130" text-anchor="middle" font-size="26" fill="' + c.diep + '">' + (alles ? 'alles klaar!' : 'deze week') + '</text></svg>';
+  return '<svg class="pot" width="184" height="306" viewBox="0 0 184 306" role="img" aria-label="' + t + '"><rect x="34" y="2" width="116" height="28" rx="9" fill="' + c.diep + '"/><rect x="7" y="34" width="170" height="268" rx="40" fill="#fff" fill-opacity=".66" stroke="#fff" stroke-width="7"/><g font-weight="800" text-anchor="middle" fill="#6B3E00">' + g + '</g><text x="92" y="88" text-anchor="middle" font-size="' + (t.length > 6 ? 41 : 50) + '" font-weight="800" fill="' + c.diep + '">' + t + '</text><g text-anchor="middle" font-size="25" fill="' + c.diep + '"><text x="92" y="116">' + (alles ? 'alles klaar!' : 'voor de') + '</text><text x="92" y="141">' + (alles ? 'deze week' : 'hele week') + '</text></g></svg>';
 }
 function middagKamer(st, k, v) {
   var l = v.kamer[k.id], b = l.length < 3;
@@ -158,7 +160,7 @@ function strook(k, v) {
   var t = nu(), a = afsprakenOp(t.dag, k.id).filter(function (x) { return !x.tijd || x.tijd > t.tijd; })[0], j = wordtVandaag(k, t.dag), n = v.later(k.id);
   if (j) return 'Hoera, je bent vandaag ' + j + '!';
   if (a) return (a.tijd ? 'Straks: ' : 'Vandaag: ') + a.naam + (a.tijd ? ', ' + klokwoord(a.tijd) : '');
-  return n ? 'Hierna nog ' + n + (n === 1 ? ' klusje' : ' klusjes') : '';
+  return n ? 'Hierna nog ' + n + (n === 1 ? ' klusje' : ' klusjes') : 'Elk klusje telt 1 keer per week';
 }
 
 /* ---- beneden ---- */
@@ -187,7 +189,7 @@ function samenVak(c, st, plek) {
   if (plek === 2 && !t) kl = ['#553200', '#FFDD7A', '#DB8F0A'];
   return '<section class="vak samen" aria-label="' + esc(c.naam) + '" style="left:' + (plek === 2 ? 852 : 424) + 'px;color:' + kl[0] + ';background:' + kl[1] + '"><div class="vloer" style="background:' + kl[2] + '"></div>'
     + (t ? '<svg class="gras" width="416" height="44" viewBox="0 0 416 44"><path d="M0 14Q104 0 208 12T416 8V44H0Z" fill="#4F9E35"/><path d="M206 30q10-14 22-6q-6 14-22 6Z" fill="#E8792B"/><path d="M262 34q14-8 20 4q-12 8-20-4Z" fill="#D9412B"/><path d="M330 28q12-12 22-2q-8 12-22 2Z" fill="#E8A32B"/><path d="M150 36q10-10 20 0q-10 8-20 0Z" fill="#E8A32B"/></svg>' : '')
-    + plaat(c.plaat, 158, 'position:absolute;left:4px;top:76px') + kaartje(c.cent, 28, 'left:62px;top:62px') + '<b class="titel" data-pas="38">' + esc(c.naam) + '</b><span class="wie">Wie is klaar?</span><div class="wieknoppen">'
+    + plaat(c.plaat, 158, 'position:absolute;left:4px;top:76px') + kaartje(c.cent, 28, 'left:62px;top:62px') + '<b class="titel" data-pas="38">' + esc(c.naam) + '</b><span class="wie">' + (st.kinderen.every(function (k) { return c.klaar.indexOf(k.id) >= 0; }) ? (c.elke_week ? 'Maandag weer' : 'Goed gedaan!') : 'Wie is klaar?') + '</span><div class="wieknoppen">'
     + st.kinderen.map(function (k) { var a = c.klaar.indexOf(k.id) >= 0; return '<button class="wieknop" data-doe="klus" data-klus="' + c.id + '" data-kind="' + k.id + '" aria-pressed="' + a + '" aria-label="' + esc(k.naam) + ' is klaar" style="background:' + KL[k.kleur].wand + ';color:' + KL[k.kleur].diep + '">' + esc(k.naam) + (a ? vink_(50, 'right:-18px;top:-24px', B.nieuw[c.id + '-' + k.id]) : '') + '</button>'; }).join('') + '</div></section>';
 }
 
