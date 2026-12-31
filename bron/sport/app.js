@@ -181,12 +181,13 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&wlMag&&va
 // ---------- Melding als je scherm op slot is ----------
 // Een telefoon op slot zet de app stil. Daarom vraagt de app bij elke rust aan de meldserver om op het goede moment een melding te sturen.
 const MELD=THUIS.TEST?.meld||'https://etifamdwqxjfaeaordlr.supabase.co/functions/v1/thuis-melding',nieuwId=()=>Math.random().toString(36).slice(2,12);
-let abo=null,meldZeg='';
+let abo=null,elders=0,meldZeg=''; // elders: de melding staat aan in de app op het beginscherm, dan komt hij daar binnen, ook als je hier in Safari traint
+const metMeld=()=>abo||elders;
 const kanMeld=()=>'Notification'in window&&'PushManager'in window&&'serviceWorker'in navigator;
 // text/plain en keepalive: dan gaat de vraag in een keer weg en ook nog door als je het scherm meteen op slot doet.
 const meldserver=(doe,x)=>fetch(MELD,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({code:THUIS.code,doe,...x})}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.fout||'Er ging iets mis.');return j});
-function meldPlan(){if(!abo||!T?.m)return;const x=OEF[T.id],w=waarde(T.id,T.i,advies(T.id));meldserver('rust',{id:T.m,over:Math.max(0,T.eind-Date.now()),titel:'Rust voorbij, verder!',tekst:groot(beurt(T))+(x.kg?', '+KG(w.kg).replace('\u00a0',' '):''),adres:'#'+x.dag}).catch(()=>{})}
-const meldWeg=()=>{if(abo&&T?.m&&!T.hier&&T.eind>Date.now()-2e3)meldserver('weg',{id:T.m}).catch(()=>{})};
+function meldPlan(){if(!metMeld()||!T?.m)return;const x=OEF[T.id],w=waarde(T.id,T.i,advies(T.id));meldserver('rust',{id:T.m,over:Math.max(0,T.eind-Date.now()),titel:'Rust voorbij, verder!',tekst:groot(beurt(T))+(x.kg?', '+KG(w.kg).replace('\u00a0',' '):''),adres:'#'+x.dag}).catch(()=>{})}
+const meldWeg=()=>{if(metMeld()&&T?.m&&!T.hier&&T.eind>Date.now()-2e3)meldserver('weg',{id:T.m}).catch(()=>{})};
 async function neemAbo(vers){const reg=await navigator.serviceWorker.ready;let a=await reg.pushManager.getSubscription();
  if(!a){const{sleutel}=await meldserver('sleutel');a=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(sleutel.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});vers=true}
  const o=lees('train-instel');if(vers||o.abo!==a.endpoint||!(Date.now()-o.aboOp<6048e5)){await meldserver('aan',{abo:a.toJSON()});zet('train-instel',{...lees('train-instel'),meld:1,abo:a.endpoint,aboOp:Date.now()})}
@@ -194,17 +195,19 @@ async function neemAbo(vers){const reg=await navigator.serviceWorker.ready;let a
 async function meldKnop(k){meldZeg='';
  try{if(k==='aan'){if(await Notification.requestPermission()==='granted'){await neemAbo(true);k='proef'}} // toestemming vragen mag alleen meteen na een tik
   if(k==='uit'){const a=abo;abo=null;zet('train-instel',{...lees('train-instel'),meld:0,abo:''});await meldserver('uit',{abo:a.toJSON()}).catch(()=>{});await a.unsubscribe()}
-  if(k==='proef'&&abo){if(T)meldZeg='Je rust loopt nog. Probeer het daarna.';else{await meldserver('rust',{id:nieuwId(),over:1e4,titel:'Zo klinkt je melding',tekst:'Je rust zit erop, tijd voor de volgende set.',adres:location.hash.startsWith('#code')?'':location.hash});meldZeg='Zet nu je scherm op slot. Over 10 seconden komt de melding. Krijg je niks? Kijk dan of Niet storen of een focus aan staat.'}}
+  if(k==='proef'&&metMeld()){if(T)meldZeg='Je rust loopt nog. Probeer het daarna.';else{await meldserver('rust',{id:nieuwId(),over:1e4,titel:'Zo klinkt je melding',tekst:'Je rust zit erop, tijd voor de volgende set.',adres:location.hash.startsWith('#code')?'':location.hash});meldZeg='Zet nu je scherm op slot. Over 10 seconden komt de melding. Krijg je niks? Kijk dan of Niet storen of een focus aan staat.'}}
  }catch(e){meldZeg='Dat lukt nu niet. Kijk of je internet hebt en probeer het nog eens.';console.warn(e)}
  meldStand()}
 function meldStand(){const e=$('meld');if(!e)return;
- const t=navigator.standalone===false?['Is je scherm op slot, dan hoor je de piep niet. De app op je beginscherm kan je dan een melding sturen, ook op je Apple Watch.',`<a class="naar" href="#code=${esc(THUIS.code)}">Zet de app op je beginscherm</a>`]
+ const proef='<button data-meld="proef">Proef, over 10 seconden</button>',t=navigator.standalone===false&&elders?['<b>Je melding staat aan.</b> Hij komt van de app op je beginscherm, ook als je je training hier in Safari invult.',`<div class="knoppen">${proef}</div>`]
+  :navigator.standalone===false?['Is je scherm op slot, dan hoor je de piep niet. De app op je beginscherm kan je dan een melding sturen, ook op je Apple Watch.',`<a class="naar" href="#code=${esc(THUIS.code)}">Zet de app op je beginscherm</a>`]
   :!kanMeld()?null:Notification.permission==='denied'?['Meldingen staan uit voor deze app. Zet ze aan bij Instellingen, Meldingen, Work-out.','']
-  :abo?['<b>Je melding staat aan.</b> Is je scherm op slot als je rust erop zit, dan krijg je een melding, ook op je Apple Watch.','<div class="knoppen"><button data-meld="proef">Proef, over 10 seconden</button><button data-meld="uit">Zet melding uit</button></div>']
+  :abo?['<b>Je melding staat aan.</b> Is je scherm op slot als je rust erop zit, dan krijg je een melding, ook op je Apple Watch.',`<div class="knoppen">${proef}<button data-meld="uit">Zet melding uit</button></div>`]
   :['Is je scherm op slot, dan hoor je de piep niet. Met een melding zie je het wel, ook op je Apple Watch.','<div class="knoppen"><button data-meld="aan">Zet melding aan</button></div>'];
  e.innerHTML=t?`<p>${t[0]}</p>${t[1]}<p role="status" class="zeg">${esc(meldZeg)}</p>`:''}
 // Stond hij aan, dan blijft hij aan. Oude meldingen gaan weg zodra je de app opent.
-const meldOpen=()=>{if(!kanMeld()||Notification.permission!=='granted')return;if(!abo&&lees('train-instel').meld)neemAbo().then(meldStand,()=>{});navigator.serviceWorker.ready.then(g=>g.getNotifications?.()).then(l=>l?.forEach(n=>n.close())).catch(()=>{})};
+const meldOpen=()=>{if(!abo)meldserver('heb').then(j=>{elders=j.n||0;meldStand()}).catch(()=>{});
+ if(!kanMeld()||Notification.permission!=='granted')return;if(!abo&&lees('train-instel').meld)neemAbo().then(meldStand,()=>{});navigator.serviceWorker.ready.then(g=>g.getNotifications?.()).then(l=>l?.forEach(n=>n.close())).catch(()=>{})};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)meldOpen()});
 
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset,id=q.id,houd=()=>{const y=scrollY;show();scrollTo(0,y)};

@@ -91,6 +91,7 @@ Deno.serve(async (vraag: Request) => {
   try {
     const v = await vraag.json().catch(() => ({})) as Rij, code = String(v.code ?? ''), id = String(v.id ?? '').slice(0, 40);
     if (v.doe === 'sleutel') return antwoord({ sleutel: (await sleutelpaar()).openbaar });
+    if (v.doe === 'heb') return antwoord(await db(code, 'heb'));
     if (v.doe === 'aan' || v.doe === 'uit') {
       const a = { endpoint: String(v.abo?.endpoint ?? ''), p256dh: String(v.abo?.keys?.p256dh ?? ''), auth: String(v.abo?.keys?.auth ?? '') };
       if (!MAG.test(a.endpoint) || (v.doe === 'aan' && (bytes(a.p256dh).length !== 65 || bytes(a.auth).length !== 16))) return antwoord({ fout: 'Dit toestel kan geen meldingen krijgen.' }, 400);

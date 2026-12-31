@@ -46,6 +46,9 @@ begin
   if p_doe = 'aan' then
     insert into thuisapps.toestel (endpoint, wie, p256dh, auth) values (p_data ->> 'endpoint', v_wie, p_data ->> 'p256dh', p_data ->> 'auth')
     on conflict (endpoint) do update set wie = excluded.wie, p256dh = excluded.p256dh, auth = excluded.auth, op = now();
+  elsif p_doe = 'heb' then
+    -- Staat de melding op een ander toestel aan? Dan komt hij daar binnen, ook als je de training in Safari doet.
+    return (select jsonb_build_object('n', count(*)) from thuisapps.toestel t where t.wie = v_wie);
   elsif p_doe = 'uit' then
     delete from thuisapps.toestel where endpoint = p_data ->> 'endpoint' and wie = v_wie;
   elsif p_doe = 'rust' then
