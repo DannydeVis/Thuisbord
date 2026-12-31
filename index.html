@@ -150,6 +150,8 @@ b,strong,h1,h2{font-weight:800}
 .veld{margin-bottom:16px}.veld label{margin-bottom:7px}
 .blad input{display:block;width:100%;min-width:0;height:56px;margin-top:7px;padding:6px 14px 0;font:inherit;font-size:22px;color:inherit;background:#fff;border:3px solid #2A1B5E;border-radius:16px;-webkit-appearance:none;appearance:none}
 .blad input:focus{outline:4px solid #B9A6F2;outline-offset:0}
+.blad input[type=date],.blad input[type=time]{min-height:56px;padding-top:0;line-height:50px}
+.blad input::-webkit-date-and-time-value{text-align:left;margin:0}
 .blad input::placeholder{color:#7D7699}
 .fout{margin:-6px 0 10px!important;font-size:18px!important;color:#B3202A}.fout:empty{display:none}
 .stap{display:flex;align-items:center}
@@ -265,7 +267,7 @@ var INST = {
   url: (TEST && TEST.url) || 'https://etifamdwqxjfaeaordlr.supabase.co/rest/v1/rpc/thuisbord',
   sleutel: 'sb_publishable_t_6rQ-vNF0WcC9IOCBspEQ_R9harLx3',
   weer: (TEST && TEST.weer) || 'https://api.open-meteo.com/v1/forecast',
-  versie: 'bb4dc72487'
+  versie: 'd82450e2b8'
 };
 var code = '', S = null, laatstGelukt = 0;
 
