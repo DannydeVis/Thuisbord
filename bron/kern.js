@@ -27,6 +27,7 @@ function nu() {
 }
 function plusDagen(d, n) { var x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
 function weekdag(d) { return new Date(d + 'T12:00:00Z').getUTCDay(); }
+function groot(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
 function dagnaam(d) { return DAGEN[weekdag(d)]; }
 function datum(d) { return +d.slice(8) + ' ' + MAANDEN[+d.slice(5, 7) - 1]; }
 function dagenTussen(a, b) { return Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 864e5); }
@@ -85,6 +86,12 @@ function metRij(s) {
   });
   return s;
 }
+/* Op woensdag krijgen ze zakgeld. De week heet naar de maandag die erin valt, dus dat is S.week + 2.
+   Is het gegeven, dan telt de database meteen de volgende week en is het geen zakgelddag meer. */
+function zakdag() { return plusDagen(S.week, 2); }
+function zakdagNu() { return zakdag() === nu().dag; }
+function teKrijgen(k) { return (k.open || 0) + (zakdagNu() ? k.basis + k.extra : 0); }
+function potGeld(k) { return zakdagNu() ? teKrijgen(k) : k.basis + k.extra; }
 function vink(klusje, kind, aan) { rij.push({ klusje: klusje, kind: kind, aan: aan }); bewaar('rij', rij); return stuurRij(); }
 function stuurRij() {
   if (bezigMetRij || !rij.length) return Promise.resolve();
