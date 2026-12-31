@@ -36,7 +36,7 @@ function weerTussen(d, van, tot) {
 function jasAdvies(w, regentNu) {
   var g = w.g, natte = w.t + ' graden en het ' + (regentNu ? 'regent.' : 'gaat regenen.'), is = 'Het is ' + w.t + ' graden';
   if (w.sneeuw) return { kop: 'Winterjas aan', a: w.t + ' graden en het sneeuwt.', b: 'Laarzen en handschoenen aan!', p: ['jas', 'laarzen', 'handschoenen'], n: 'winterjas' };
-  if (w.regen && g < 5) return { kop: 'Winterjas aan', a: natte, b: 'Laarzen en paraplu mee!', p: ['jas', 'laarzen', 'paraplu'], n: 'winterjas' };
+  if (w.regen && g < 5) return { kop: 'Winterjas aan', a: natte, b: 'Laarzen aan, paraplu\u00a0mee!', p: ['jas', 'laarzen', 'paraplu'], n: 'winterjas' };
   if (w.regen && g < 15) return { kop: 'Regenjas aan', a: natte, b: 'Trek een trui eronder.', p: ['paraplu', 'laarzen'], n: 'regenjas' };
   if (w.regen) return { kop: 'Regenjas mee', a: natte, b: 'Een trui hoeft niet.', p: ['paraplu'], n: 'regenjas' };
   var droog = g <= w.t - 4 ? w.t + ' graden, maar het voelt als ' + g + '.' : is + ' en droog.';
