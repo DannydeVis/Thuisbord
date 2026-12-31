@@ -1,8 +1,8 @@
 /* De telefoonpagina voor papa en mama. */
-var O = { blad: 'lijst', f: null, melding: '', bezig: false, open: false };
+var O = { blad: 'lijst', f: null, melding: '', mis: false, wis: 0, y: 0, bezig: false, open: false };
 
 function wieTekst(id) { if (id == null) return S.kinderen.map(function (k) { return k.naam; }).join(' en '); var k = S.kinderen.filter(function (x) { return x.id === id; })[0]; return 'Alleen ' + (k ? k.naam : '?'); }
-function wanneer(a) { var d = nu().dag, w = a.elke_week ? 'elke ' + dagnaam(a.datum) : a.datum === d ? 'vandaag' : a.datum === plusDagen(d, 1) ? 'morgen' : dagnaam(a.datum) + ' ' + datum(a.datum); return w + (a.tijd ? ' om ' + a.tijd.replace(/^0/, '') : ''); }
+function wanneer(a) { var d = nu().dag, w = a.elke_week ? 'elke ' + dagnaam(a.datum) : a.datum === d ? 'vandaag' : a.datum === plusDagen(d, 1) ? 'morgen' : dagnaam(a.datum) + ' ' + datum(a.datum); return w + (a.tijd ? ' om\u00a0' + a.tijd.replace(/^0/, '') : ''); }
 var PIJL = '<svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true" class="pijl"><path d="M2 2l8 8-8 8" fill="none" stroke="#5B3DB0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function kop(t) { return '<header class="odak"><svg width="100%" height="84" viewBox="0 0 390 84" preserveAspectRatio="none" aria-hidden="true"><path d="M0 84L46 14H344L390 84Z" fill="#5B3DB0" stroke="#5B3DB0" stroke-width="6" stroke-linejoin="round"/></svg><h1>' + t + '</h1></header>'; }
 
@@ -12,14 +12,14 @@ function lijst() {
     var nog = st.klusjes.reduce(function (n, c) { return n + ((c.kind == null || c.kind === k.id) && c.klaar.indexOf(k.id) < 0 ? c.cent : 0); }, 0);
     return '<div style="background:' + KL[k.kleur].wand + ';color:' + KL[k.kleur].diep + '"><b>' + esc(k.naam) + '</b><strong>' + geld(k.basis + k.extra) + '</strong><span>' + (nog ? 'kan nog ' + geld(nog) + '<br>verdienen' : 'alles klaar<br>deze week') + '</span></div>';
   }).join('') + '</div>';
-  if (O.melding) h += '<div class="melding" role="status">' + esc(O.melding) + '</div>';
+  if (O.melding) h += '<div class="melding' + (O.mis ? ' mis' : '') + '" role="status">' + esc(O.melding) + '</div>';
   if (open.length) h += '<section class="uitbetalen"><h2>Nog uit te betalen</h2><p>' + open.map(function (k) { return esc(k.naam) + ' ' + geld(k.open); }).join(', ') + '</p><button class="groot groen" data-o="betaald">Ik heb het betaald</button></section>';
   h += '<section><h2>Klusjes deze week</h2>' + st.klusjes.map(function (c) {
     var kl = st.kinderen.filter(function (k) { return c.klaar.indexOf(k.id) >= 0; }).map(function (k) { return k.naam; });
     return '<button class="regel" data-o="klusje" data-id="' + c.id + '">' + plaat(c.plaat, 48) + '<span class="wat"><b>' + esc(c.naam) + '</b><small>' + esc(wieTekst(c.kind)) + (kl.length ? '<i>✓ ' + esc(kl.join(' en ')) + '</i>' : '') + '</small></span><strong>' + geld(c.cent) + '</strong>' + PIJL + '</button>';
   }).join('') + (st.klusjes.length ? '' : '<p class="leeg">Er staat nog niks op het bord.</p>') + '<button class="groot paars" data-o="klusje">Klusje erbij</button></section>';
   h += '<section class="geel"><h2>Avondeten</h2>' + [0, 1].map(function (i) { var x = plusDagen(d, i), e = st.eten[x]; return '<button class="regel" data-o="eten">' + plaat(e ? e.plaat : 'bord', 48) + '<span class="wat"><small>' + (i ? 'Morgen' : 'Vanavond') + '</small><b>' + esc(e ? e.tekst : 'Nog niet ingevuld') + '</b></span>' + PIJL + '</button>'; }).join('') + '<button class="lijn" data-o="eten">Hele week invullen</button></section>';
-  h += '<section><h2>Afspraken</h2>' + st.afspraken.map(function (a) { return '<button class="regel" data-o="afspraak" data-id="' + a.id + '">' + plaat(a.plaat, 48) + '<span class="wat"><b>' + esc(a.naam) + '</b><small>' + esc(wieTekst(a.kind) + ', ' + wanneer(a)) + '</small></span>' + PIJL + '</button>'; }).join('') + (st.afspraken.length ? '' : '<p class="leeg">Zwemles, gym of een feestje? Zet het erbij, dan staat het die dag op het bord.</p>') + '<button class="groot paars" data-o="afspraak">Afspraak erbij</button></section>';
+  h += '<section><h2>Afspraken</h2>' + st.afspraken.map(function (a) { return '<button class="regel" data-o="afspraak" data-id="' + a.id + '">' + plaat(a.plaat, 48) + '<span class="wat"><b>' + esc(a.naam) + '</b><small>' + esc(wieTekst(a.kind).replace('Alleen ', '') + ', ' + wanneer(a)) + '</small></span>' + PIJL + '</button>'; }).join('') + (st.afspraken.length ? '' : '<p class="leeg">Zwemles, gym of een feestje? Zet het erbij, dan staat het die dag op het bord.</p>') + '<button class="groot paars" data-o="afspraak">Afspraak erbij</button></section>';
   h += '<section class="onderaan"><button class="lijn" data-o="kijk">Bekijk het bord op je telefoon</button><button class="lijn" data-o="tijden">Tijden van het bord</button><p>' + gezien(st.gezien) + ' Weer van Open-Meteo.</p></section>';
   return h;
 }
@@ -64,8 +64,12 @@ function tekenOuder(houd) {
   B.html = { ouder: h }; a.innerHTML = h; a.setAttribute('data-h', h.length + O.blad);
   window.scrollTo(0, houd === false ? 0 : y);
 }
-function naar(blad, f) { O.blad = blad; O.f = f || null; if (blad !== 'lijst') { O.melding = ''; try { history.pushState({ blad: blad }, ''); } catch (e) { /* geen geschiedenis */ } } tekenOuder(false); }
-function terugNaarLijst(m) { O.melding = m || ''; if (O.blad !== 'lijst' && history.state && history.state.blad) { O.stilTerug = true; history.back(); } O.blad = 'lijst'; O.f = null; tekenOuder(false); }
+/* een melding onderin beeld, die na 5 seconden vanzelf weggaat */
+function meld(t, mis) { O.melding = t || ''; O.mis = !!mis; clearTimeout(O.wis); if (t) O.wis = setTimeout(function () { O.melding = ''; teken(); }, 5000); }
+function naar(blad, f) { if (O.blad === 'lijst') O.y = window.scrollY; O.blad = blad; O.f = f || null; meld(''); try { history.pushState({ blad: blad }, ''); } catch (e) { /* geen geschiedenis */ } tekenOuder(false); }
+/* terug op de plek waar je was */
+function opLijst() { O.blad = 'lijst'; O.f = null; tekenOuder(false); window.scrollTo(0, O.y); }
+function terugNaarLijst(m) { meld(m); if (O.blad !== 'lijst' && history.state && history.state.blad) { O.stilTerug = true; history.back(); } opLijst(); }
 function centen(t) { var n = parseFloat(String(t).replace(/[^0-9.,]/g, '').replace(',', '.')); return isFinite(n) ? Math.min(2000, Math.round(n * 100)) : 0; }
 function foutmelding(t) { var x = document.querySelector('.fout'); if (x) x.textContent = t; if (t) { var i = document.querySelector('form input'); if (i && !t.match(/verbinding/i)) i.focus(); } }
 /* wat al getypt is meenemen voordat het blad opnieuw getekend wordt */
@@ -79,7 +83,7 @@ function stuur(doe, data, m) {
   if (O.bezig) return; O.bezig = true; document.body.classList.add('druk');
   roep(doe, data).then(function (s) { O.bezig = false; document.body.classList.remove('druk'); zetStaat(s); terugNaarLijst(m); }, function (f) {
     O.bezig = false; document.body.classList.remove('druk'); f = f.soort === 'net' ? 'Geen verbinding, probeer het zo nog eens.' : f.message;
-    if (O.blad === 'lijst') { O.melding = f; tekenOuder(); } else foutmelding(f);
+    if (O.blad === 'lijst') { meld(f, true); tekenOuder(); } else foutmelding(f);
   });
 }
 function ouderTik(doe, x) {
@@ -89,7 +93,7 @@ function ouderTik(doe, x) {
   if (doe === 'afspraak') { var a = id && vind(S.afspraken); return naar('afspraak', a ? JSON.parse(JSON.stringify(a)) : { naam: '', plaat: 'ster', kind: null, datum: nu().dag, elke_week: false, tijd: '', mee: '', raad: true }); }
   if (doe === 'eten') return naar('eten', { dagen: [0, 1, 2, 3, 4, 5, 6].map(function (i) { var d = plusDagen(nu().dag, i), e = S.eten[d]; return { d: d, tekst: e ? e.tekst : '', plaat: e ? e.plaat : 'bord', was: e ? e.tekst : '' }; }) });
   if (doe === 'tijden') return naar('tijden', JSON.parse(JSON.stringify(S.tijden)));
-  if (doe === 'kijk') { O.open = true; try { history.pushState({ blad: 'bord' }, ''); } catch (e) { /* geen geschiedenis */ } B.html = {}; el('app').innerHTML = ''; return tekenBord(true); }
+  if (doe === 'kijk') { O.y = window.scrollY; O.open = true; try { history.pushState({ blad: 'bord' }, ''); } catch (e) { /* geen geschiedenis */ } B.html = {}; el('app').innerHTML = ''; return tekenBord(true); }
   if (doe === 'betaald') { var t = S.kinderen.filter(function (k) { return k.open > 0; }).map(function (k) { return geld(k.open) + ' aan ' + k.naam; }).join(' en '); if (window.confirm('Heb je ' + t + ' gegeven?')) stuur('betaald', {}, 'Staat genoteerd.'); return; }
   leesForm();
   if (doe === 'wie') f.kind = w === '' ? null : +w;

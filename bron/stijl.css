@@ -101,7 +101,8 @@ b,strong,h1,h2{font-weight:800}
 .stand b{display:block;font-size:22px;line-height:1}
 .stand strong{display:block;margin-top:6px;font-size:40px;line-height:1;white-space:nowrap}
 .stand span{display:block;margin-top:4px;font-size:17px;line-height:1.1}
-.melding{margin:14px 20px 0;padding:13px 16px 9px;border-radius:14px;background:#D5F2DE;color:#0B5A2C;font-size:19px;line-height:1.15}
+.melding{position:fixed;z-index:4;left:20px;right:20px;bottom:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:440px;margin:0 auto;padding:17px 18px 13px;border-radius:14px;background:#0B5A2C;color:#fff;font-size:20px;line-height:1.15}
+.melding.mis{background:#A3161F}
 .opouder section{padding:20px 20px 6px}
 .opouder h2{margin:0 0 6px;font-size:26px;line-height:1}
 .opouder p{margin:4px 0 10px;font-size:19px;line-height:1.2}

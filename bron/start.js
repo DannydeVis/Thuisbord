@@ -50,8 +50,8 @@ document.addEventListener('submit', function (e) {
 });
 window.addEventListener('popstate', function () {
   if (O.stilTerug) { O.stilTerug = false; return; }
-  if (O.open) { O.open = false; B.kijk = null; el('app').innerHTML = ''; B.html = {}; tekenOuder(false); return; }
-  if (O.blad !== 'lijst') { O.blad = 'lijst'; O.f = null; tekenOuder(false); }
+  if (O.open) { O.open = false; B.kijk = null; el('app').innerHTML = ''; B.html = {}; opLijst(); return; }
+  if (O.blad !== 'lijst') opLijst();
 });
 window.addEventListener('resize', pasBord);
 window.addEventListener('online', function () { volgende = 0; hartslag(); });
@@ -59,6 +59,7 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 window.addEventListener('hashchange', function () { var c = normCode(location.hash); if (c.length >= 8 && c !== code) { S = null; begin(c); } });
 
 (function () {
+  try { history.scrollRestoration = 'manual'; } catch (e) { /* dan zoals de browser het doet */ }
   var c = normCode(location.hash);
   if (c.length < 8) c = lees('code') || '';
   if (!c) { codeBlad(); return; }
