@@ -60,7 +60,7 @@ b,strong,h1,h2{font-weight:800}
 .tafel,.gras{position:absolute;left:0;bottom:0}
 .eten{position:absolute;left:22px;top:22px;width:360px}
 .eten span{display:block;font-size:30px;line-height:1}
-.eten b{display:block;width:196px;margin-top:8px;font-size:47px;line-height:.98}
+.eten b{display:block;width:192px;margin-top:8px;font-size:47px;line-height:.98}
 .breed .eten b{width:366px}.breed .pl{transform:translateY(22px) scale(.72)}
 .gang,.samen{top:512px;height:276px}
 .samen{width:416px}

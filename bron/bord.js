@@ -164,7 +164,7 @@ function strook(k, v) {
 /* ---- beneden ---- */
 function keuken(boven, e, n) {
   return '<section class="vak keuken" aria-label="Avondeten" style="color:' + (n ? '#E6CF95' : '#553200') + ';background:' + (n ? '#453612' : '#FFEBB0') + '"><div class="vloer" style="background:' + (n ? '#2E2309' : '#E0A33A') + '"></div><svg class="tafel" width="400" height="276" viewBox="0 0 400 276"><path d="M206 214V252M372 214V252" stroke="' + (n ? '#5B3413' : '#8A4B16') + '" stroke-width="14"/><rect x="182" y="202" width="212" height="18" rx="6" fill="' + (n ? '#6E4119' : '#A85F21') + '"/></svg>'
-    + plaat(e ? e.plaat : 'bord', 150, 'position:absolute;left:222px;top:65px' + (n ? ';filter:brightness(.7)' : '')) + '<div class="eten"><span>' + boven + '</span><b data-pas="150">' + esc(e ? e.tekst : 'Nog een verrassing') + '</b></div></section>';
+    + plaat(e ? e.plaat : 'bord', 150, 'position:absolute;left:236px;top:65px' + (n ? ';filter:brightness(.7)' : '')) + '<div class="eten"><span>' + boven + '</span><b data-pas="150">' + esc(e ? e.tekst : 'Nog een verrassing') + '</b></div></section>';
 }
 function gang(kop, a, b, p, n, smal) {
   var x = 0, h = smal ? plaat(p[0], 130, 'position:absolute;right:8px;bottom:36px') : p.map(function (q, i) { var w = i ? 108 : 190, s = plaat(q, w, 'position:absolute;right:' + (p.length === 1 ? 70 : 16 + (p.length - 1 - i) * 98 + (i ? 0 : 6)) + 'px;top:' + (i ? 60 : 50) + 'px' + (n ? ';filter:brightness(.72)' : '')); x++; return s; }).join('');

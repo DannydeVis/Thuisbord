@@ -58,6 +58,9 @@ window.addEventListener('online', function () { volgende = 0; hartslag(); });
 document.addEventListener('visibilitychange', function () { if (!document.hidden) { volgende = 0; hartslag(); wakker(); kijkVersie(); } });
 window.addEventListener('hashchange', function () { var c = normCode(location.hash); if (c.length >= 8 && c !== code) { S = null; begin(c); } });
 
+/* tekst wordt passend gemaakt op de echte letters: zodra die geladen zijn opnieuw tekenen */
+if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('600 20px Bord'), document.fonts.load('800 20px Bord')]).then(function () { if (S) { B.html = {}; teken(); } }, function () { /* dan met gewone letters */ });
+
 (function () {
   try { history.scrollRestoration = 'manual'; } catch (e) { /* dan zoals de browser het doet */ }
   var c = normCode(location.hash);
