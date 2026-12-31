@@ -11,6 +11,8 @@ b,strong,h1,h2{font-weight:800}
 /* bord */
 .opbord{overflow:hidden;position:fixed;left:0;top:0;right:0;bottom:0;background:#BFE6FF;-webkit-user-select:none;user-select:none}
 .opbord.nacht{background:#0C0A24}
+.opbord #app{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden}
+.opbord.vast,.opbord.vast *{touch-action:none}
 #huis{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;overflow:hidden;background:#BFE6FF;border-radius:0}
 .nacht #huis{background:#0C0A24;color:#C9BFF5}
 .nacht button:focus-visible{outline-color:#C9BFF5}

@@ -219,13 +219,14 @@ function avondKamer(k, d, m) {
 function zet(id, h) { if (B.html[id] !== h) { B.html[id] = h; el(id).innerHTML = h; return true; } return false; }
 function tekenBord(nuMeteen) {
   if (!S) return;
+  var vast = S.rol !== 'ouder'; beeld(vast);
   if (nuMeteen !== true && Date.now() < B.rust) { clearTimeout(B.klok); B.klok = setTimeout(tekenBord, B.rust - Date.now() + 20); return; }
   if (!el('huis')) {
     el('app').innerHTML = '<div id="huis"><div id="dak"></div><div id="muur"></div><div id="kamers"></div><div id="onder"></div><div id="laag"></div><div id="vuur"></div></div>';
     B.html = {}; pasBord();
   }
   var deel = B.deel = deelNu(), n = deel === 'avond', t = nu(), st = metRij(S), d = t.dag, laat = n && !B.kijk && (t.tijd >= '21:30' || t.tijd < S.tijden.ochtend_van);
-  document.body.className = 'opbord ' + (n ? 'nacht' : 'dag') + (laat ? ' laat' : '');
+  document.body.className = 'opbord ' + (n ? 'nacht' : 'dag') + (laat ? ' laat' : '') + (vast ? ' vast' : '');
   zet('dak', tekenDak(deel));
   var mo = t.tijd < '12:00' ? d : plusDagen(d, 1), ks = st.kinderen.slice(0, 2), v = deel === 'middag' ? verdeel(st) : null, onder;
   if (zet('kamers', ks.map(function (k, i) { return kamer(k, i, deel, deel === 'ochtend' ? briefje(k, d) + poets(k) : n ? avondKamer(k, d, mo) : middagKamer(st, k, v), v ? strook(st, k, v) : ''); }).join(''))) pasTekst(el('kamers'));
@@ -261,10 +262,16 @@ function pasTekst(h) {
   });
   Array.prototype.forEach.call(h.querySelectorAll('.kn'), function (x) { var g = parseFloat(getComputedStyle(x).fontSize); while (g > 18 && (x.scrollWidth > x.clientWidth + 1 || x.offsetHeight > g * 2.3)) { g -= 1; x.style.fontSize = g + 'px'; } if (x.scrollWidth > x.clientWidth + 1) x.style.wordBreak = 'break-all'; });
 }
+/* clientWidth is de echte maat van het scherm. innerWidth niet: die groeit op een mobiel scherm mee met de tekening van 1280 breed */
 function pasBord() {
   var h = el('huis'); if (!h) return;
-  var b = window.innerWidth, j = window.innerHeight, f = Math.min(b / 1280, j / 800);
-  h.style.transform = 'translate(' + ((b - 1280 * f) / 2).toFixed(1) + 'px,' + ((j - 800 * f) / 2).toFixed(1) + 'px) scale(' + f.toFixed(4) + ')';
+  var d = document.documentElement, b = d.clientWidth, j = d.clientHeight, f = Math.min(b / 1280, j / 800);
+  if (f > 0) h.style.transform = 'translate(' + ((b - 1280 * f) / 2).toFixed(1) + 'px,' + ((j - 800 * f) / 2).toFixed(1) + 'px) scale(' + f.toFixed(4) + ')';
+}
+/* op de tablet staat het beeld vast, op een telefoon mag je vergroten */
+function beeld(vast) {
+  var m = document.querySelector('meta[name=viewport]'), c = 'width=device-width, initial-scale=1' + (vast ? ', minimum-scale=1, maximum-scale=1, user-scalable=no' : '') + ', viewport-fit=cover';
+  if (m && m.getAttribute('content') !== c) m.setAttribute('content', c);
 }
 var laatstHelder = '';
 function helder(n, laat) { var s = laat ? 5 : n ? 40 : 200; if (window.fully && laatstHelder !== s) { laatstHelder = s; try { window.fully.setScreenBrightness(s); } catch (e) { /* alleen met de Plus versie */ } } }
@@ -300,5 +307,6 @@ function poetsBezig() { return Object.keys(B.poets).some(function (i) { return B
 function bordHartslag() {
   var m = nu().dag + nu().tijd, terug = B.kijk && !poetsBezig() && ms() - B.aan > 12e4;
   if (terug) B.kijk = null;
+  pasBord();
   if (terug || m !== B.minuut) { B.minuut = m; tekenBord(); }
 }
