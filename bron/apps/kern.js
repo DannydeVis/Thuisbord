@@ -106,12 +106,13 @@ const THUIS = (() => {
   }
   const route = () => { const h = location.hash.slice(1); return h.startsWith('code=') ? '' : h; };
 
+  const typt = () => { const a = document.activeElement; return !!a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'checkbox')); };
   /* ---- nieuwe versie: de app laadt zichzelf opnieuw als je er niet mee bezig bent ---- */
   function versie() {
     if (TEST && !TEST.versie) return;
     fetch('versie.json?' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((j) => {
       const l = lees(APP + '-herladen') || {};
-      if (!j.v || j.v === VERSIE || (l.v === j.v && Date.now() - l.op < 9e5) || app.druk?.() || Object.keys(wacht).length || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) return;
+      if (!j.v || j.v === VERSIE || (l.v === j.v && Date.now() - l.op < 9e5) || app.druk?.() || Object.keys(wacht).length || typt()) return;
       bewaar(APP + '-herladen', { v: j.v, op: Date.now() }); location.reload();
     }).catch(() => { /* later weer */ });
   }
@@ -124,7 +125,7 @@ const THUIS = (() => {
     addEventListener('storage', (e) => { if (e.key === 'thuis-' + APP && code && !bezig) { const b = lees(APP); if (b?.c === code && b.v >= S.v) { const oud = { ...docs }; S = { v: b.v, wie: b.wie, apps: b.apps }; vul(b.docs); const n = new Set([...Object.keys(oud), ...Object.keys(docs)].filter((p) => !gelijk(oud[p], docs[p]))); if (n.size && open) meld('nieuw', n); } } });
     setInterval(() => { if (!document.hidden && code && Date.now() >= volgende) gelijkmaken(); }, 1000);
     setInterval(() => { if (!document.hidden) versie(); }, 6e5);
-    if ('serviceWorker' in navigator && !TEST && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { /* dan zonder */ });
+    if ('serviceWorker' in navigator && (TEST ? TEST.sw : location.protocol === 'https:')) navigator.serviceWorker.register('sw.js').catch(() => { /* dan zonder */ });
     if (link()) return;
     const c = lees('code') || koek(), bord = (() => { try { return JSON.parse(localStorage.getItem('tb-code')); } catch { return null; } })();
     if (c) ga(c); else if (typeof bord === 'string' && bord.length > 12) ga(bord, true); else codeBlad();
