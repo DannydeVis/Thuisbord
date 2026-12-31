@@ -119,7 +119,7 @@ html.poort,html.poort body{overflow:hidden}
    Alles wat een app bewaart is een stuk met een pad, zoals week/2 of log/2027-01-01_benen.
    Het staat meteen op het toestel en gaat daarna naar de database. Zonder internet wacht het tot later. */
 const THUIS = (() => {
-  const TEST = window.THUIS_TEST || null, APP = 'eten', NAAM = 'Receptenboek', VERSIE = '4f0694e06a', TEMPO = 5000;
+  const TEST = window.THUIS_TEST || null, APP = 'eten', NAAM = 'Receptenboek', VERSIE = 'bf4723c102', TEMPO = 5000;
   const API = TEST?.url || 'https://etifamdwqxjfaeaordlr.supabase.co/rest/v1/rpc/thuisapps', SLEUTEL = 'sb_publishable_t_6rQ-vNF0WcC9IOCBspEQ_R9harLx3';
   const lees = (k) => { try { return JSON.parse(localStorage.getItem('thuis-' + k)); } catch { return null; } };
   const bewaar = (k, x) => { try { if (x == null) localStorage.removeItem('thuis-' + k); else localStorage.setItem('thuis-' + k, JSON.stringify(x)); } catch { /* vol of dicht: dan alleen in het geheugen */ } };
@@ -294,7 +294,7 @@ function koop(id,g){const i=I[id],op=(n,p)=>Math.ceil(n/p-.04)*p;
  if(st){const n=Math.max(1,Math.ceil(g/st[0]-.1));return `${n} ${n>1?st[2]:st[1]}`}
  if(i.ml)return g>=1000?nl(op(g,250)/1000,2)+' liter':op(g,50)+' ml';
  g=op(g,g<100?10:50);return g>=1000?nl(g/1000,2)+' kg':g+' g'}
-const dagVan=s=>D.find(d=>d.datum===s),weekVan=n=>W.find(w=>w.week===n),vleesG=r=>Math.round(regels(RR[E][r.id]).filter(x=>x[0]===r.vlees).reduce((a,x)=>a+x[1],0)*GEZIN/10)*10;
+const dagVan=s=>D.find(d=>d.datum===s),weekVan=n=>W.find(w=>w.week===n),vleesG=(r,n)=>Math.round(regels(RR[E][r.id]).filter(x=>x[0]===r.vlees).reduce((a,x)=>a+x[1],0)*(n||GEZIN)/10)*10;
 const wd=s=>dat(s).getDay();
 // De prep staat op zaterdag, maar mag ook zondag en op een ander uur. De stappen, de vriezer en de dagen schuiven mee.
 const opZo=n=>!!prepk[n]?.zo,prepDag=w=>plus(w.prep.datum,opZo(w.week)?1:0),prepUur=w=>prepk[w.week]?.t||(opZo(w.week)?'11:00':w.prep.begin),schuif=(w,t)=>klok(t,inMin(prepUur(w))-inMin(w.prep.begin));
@@ -304,7 +304,7 @@ function klaarzetten(d){const tas=[],uit=[],mo=dagVan(plus(d.datum,1));
  if(tas.length)tas.push('Vork, volle waterfles en een koelelement');
  if(mo&&wd(mo.datum)>1&&wd(mo.datum)<6)mo.momenten.forEach(m=>{const r=R[m.recept];if(!r||m.tel===0)return;
   if(r.bak&&!(wd(mo.datum)===2&&opZo(d.week)))uit.push(`${r.kort} voor je lunch`)});
- mo?.momenten.forEach(m=>{const r=R[m.recept];if(r?.vlees&&m.wat==='Avondeten')uit.push(`${gram(vleesG(r))} ${klein(I[r.vlees].naam)} voor het avondeten, als dat in de vriezer ligt`)});
+ mo?.momenten.forEach(m=>{const r=R[m.recept];if(r?.vlees&&m.wat==='Avondeten')uit.push(`${gram(vleesG(r,m.voor))} ${klein(I[r.vlees].naam)} voor het avondeten, als dat in de vriezer ligt`)});
  return{tas,uit}}
 /* Avondeten is vrij: wat er op tafel staat. Het toetje is de knop waarmee je de dag weer goed zet. */
 function momenten(d,kaal,p=P){const volg=weekVan(d.week+1),zo=volg&&opZo(volg.week),zij=p===Z,k=kaal?'':bord[(zij?'s':'')+d.datum],a=d.momenten.find(m=>m.vrij);
@@ -339,7 +339,7 @@ const nodig=(w,p)=>{const n={};A[p].filter(d=>d.week===w.week).forEach(d=>d.mome
 const verdeel=w=>{const b=bakken(w),d=nodig(w,E),s=nodig(w,Z),o={[E]:{},[Z]:{},extra:{}};for(const id in b){o[E][id]=Math.min(d[id]||0,b[id]);o[Z][id]=Math.min(s[id]||0,b[id]-o[E][id]);o.extra[id]=b[id]-o[E][id]-o[Z][id]}return o};
 // Een bestelling loopt van de prep op zaterdag tot de prep een week later, zo blijft alles vers.
 const periode=(w,p)=>{const a=w.prep.datum+w.prep.begin,b=plus(w.prep.datum,7)+w.prep.begin;return A[p].flatMap(d=>(p===Z?momenten(d,1,p):d.momenten).filter(m=>d.datum+m.tijd>=a&&d.datum+m.tijd<b).map(m=>({...m,datum:d.datum})))},thuis=r=>r.soort==='Lunch thuis',los=r=>!r.bak&&(r.proberen||r.soort==='Avondeten');
-const gepland=w=>{const g={};PP.forEach(p=>A[p].filter(d=>d.week===w.week).forEach(d=>d.momenten.forEach(m=>{const r=RR[p][m.recept];if(r&&los(r))g[d.datum+r.id]??={r:RR[E][r.id],datum:d.datum}})));return Object.values(g)};
+const gepland=w=>{const g={};PP.forEach(p=>A[p].filter(d=>d.week===w.week).forEach(d=>d.momenten.forEach(m=>{const r=RR[p][m.recept];if(r&&los(r))g[d.datum+r.id]??={r:RR[E][r.id],datum:d.datum,n:m.voor}})));return Object.values(g)};
 function boodschappen(w){const t={},vd=verdeel(w),er=(id,g,l)=>{if(!g)return;(t[id]??={g:0,r:new Set}).g+=g;if(l)t[id].r.add(l)};
  for(const[k,p]of VOOR)for(const id in vd[k])regels(RR[p][id]).forEach(([i,g])=>er(i,vd[k][id]*g,RR[p][id].kort));
  PP.forEach(p=>periode(w,p).forEach(m=>{const r=RR[p][m.recept];if(!r||r.bak||thuis(r)||los(r))return;regels(r).forEach(([i,g])=>er(i,g/(r.porties||1),`${klein(r.kort)} van ${NAAM[p]}`));for(const id in m.plus||{})er(id,m.plus[id])}));return t}
@@ -428,7 +428,7 @@ function toonRecepten(){const mijn=Object.values(R).filter(r=>!r.voor||r.voor===
 function vanDag(r,dg){const m=dg&&momenten(dg).find(x=>x.recept===r.id&&x.tel!==0),pl=Object.entries(m?.plus||{});if(!pl.length)return{r};
  const n=r.porties||1,ing=[...r.ing.map(([i,g,...z])=>[i,g+(m.plus[i]||0)*n,...z]),...pl.filter(([i])=>!r.ing.some(x=>x[0]===i)).map(([i,g])=>[i,g*n])].filter(x=>x[1]>0),k=(r.id==='kwark'||r.id==='shake')&&m.naam?bord[dk(dg.datum)]:'';
  return{r:{...r,ing,naam:heetVandaag(m,r,1)},zeg:`Jouw portie voor ${vol(dg.datum)}. ${k==='l'?`Groter, want je avondeten was rond ${ruimte(dg)-250} kcal.`:k==='z'?`Lichter, want je avondeten was ${ruimte(dg)+250} kcal of meer.`:P===E&&m.plus.whey>0?'Met whey, want je traint die dag.':''}`}}
-function toonRecept(id,dg){const{r,zeg}=vanDag(R[id],dg),wk=W.filter(w=>w.prep.bakken.some(b=>b[0]===id)),aantalB=Math.max(2,bakken(wk.find(w=>w.prep.datum>=iso(new Date()))||wk[wk.length-1]||W[0])[id]||r.knop?.[2]||3),x=macro(r),av=r.soort==='Avondeten',wb=wk.find(w=>w.prep.datum>=iso(new Date()))||wk[wk.length-1],vd=r.bak&&wb&&verdeel(wb),k=av?[['Mijn portie',1],['Hele gezin',GEZIN]]:r.bak?[['1 bak',1],[`${aantalB} bakken`,aantalB]]:null,f=porties[id]??(k?k[1][1]:1),d=wanneer(r);
+function toonRecept(id,dg){const{r,zeg}=vanDag(R[id],dg),wk=W.filter(w=>w.prep.bakken.some(b=>b[0]===id)),aantalB=Math.max(2,bakken(wk.find(w=>w.prep.datum>=iso(new Date()))||wk[wk.length-1]||W[0])[id]||r.knop?.[2]||3),x=macro(r),av=r.soort==='Avondeten',wb=wk.find(w=>w.prep.datum>=iso(new Date()))||wk[wk.length-1],vd=r.bak&&wb&&verdeel(wb),k=av?[['Mijn portie',1],['Hele gezin',GEZIN]]:r.bak?[['1 bak',1],[`${aantalB} bakken`,aantalB]]:null,f=porties[id]??(av&&dg&&momenten(dg).some(m=>m.recept===id&&m.voor===1)?1:k?k[1][1]:1),d=wanneer(r);
  const pan=av&&f===GEZIN?RR[E][id]:r,samen=vd&&f===aantalB&&VOOR.reduce((z,[q])=>z+vd[q][id],0)===f,ing=(a,deel=':')=>`<ul class="ing">${a.map(([i,g,t,gz])=>{const n=samen?VOOR.reduce((z,[q,p])=>z+vd[q][id]*uit(id,deel,i,p),0):g*(f===GEZIN&&av&&gz||f);return `<li><b>${esc(maat(i,n))}</b><span>${esc(heet(i,n))}${t?`<small>${esc(t)}</small>`:''}</span></li>`}).join('')}`;
  const zit=t=>{const q=t.match(/^\[(!?)(\w+)\] /);return !q||r.ing.some(x=>x[0]===q[2])!==!!q[1]},st=a=>`<ol class="stap">${a.filter(zit).map(s=>`<li><span>${esc(s.replace(/^\[!?\w+\] /,''))}</span></li>`).join('')}</ol>`,s=r.saus;
  $('kop').innerHTML=`<div class="wrap">${foto(r,2)}<a class="terug" href="${dg?`#d-${dg.datum}`:'#recepten'}">${pijl(0)}Terug</a></div>`;
@@ -461,8 +461,8 @@ function toonLijst(n){const w=weekVan(n);if(!w){toonPrep(n);$('kop').querySelect
  const t=boodschappen(w),per=g=>Object.keys(t).filter(id=>I[id].groep===g&&t[id].g>0).sort((a,b)=>I[a].naam.localeCompare(I[b].naam,'nl'));
  $('kop').innerHTML=`<div class="wrap">${kopWeek(w,x=>'lijst-'+x.week)}<h1>Boodschappen</h1><p>In huis op ${vol(prepDag(w))} voor ${esc(prepUur(w))}. Voor jullie lunches, ontbijt en tussendoor.</p></div>`;
  $('in').innerHTML=`<div class="tip"><p><b>${esc(w.bestel)}</b></p><p class="mut" style="margin-top:6px">Gerekend met ${som(bakken(w))} <a href="#prep-${n}">lunchbakken</a>. Avondeten staat er niet op, behalve een recept dat op een dag is gezet. <span id="samen"></span></p></div>
- <div class="boods">${gepland(w).map(({r,datum})=>{const t={},av=r.soort==='Avondeten';regels(r).forEach(([id,g,,gz])=>t[id]=(t[id]||0)+g*(av?gz||GEZIN:1));const ids=Object.keys(t).filter(id=>I[id].groep),k=ids.filter(id=>I[id].groep==='Voorraad');
-  return `<h2>Voor ${vol(datum)}: ${esc(klein(r.kort))}</h2><p class="mut">${av?'Voor het hele gezin. ':''}<a href="#r-${r.id}">Naar het recept</a></p>${ids.filter(id=>I[id].groep!=='Voorraad').map(id=>teller('l'+n+'|'+r.id+id,`<span>${esc(I[id].naam)}</span><b>${koop(id,t[id])}</b>`)).join('')}${k.length?`<p class="mut" style="margin-top:8px">Heb je dit nog in huis? ${k.map(id=>esc(klein(I[id].naam))).join(', ')}.</p>`:''}`}).join('')}
+ <div class="boods">${gepland(w).map(({r,datum,n:voor})=>{const t={},av=r.soort==='Avondeten';regels(r).forEach(([id,g,,gz])=>t[id]=(t[id]||0)+g*(av?voor||gz||GEZIN:1));const ids=Object.keys(t).filter(id=>I[id].groep),k=ids.filter(id=>I[id].groep==='Voorraad');
+  return `<h2>Voor ${vol(datum)}: ${esc(klein(r.kort))}</h2><p class="mut">${av?voor?`Voor ${voor} ${voor>1?'personen':'persoon'}. `:'Voor het hele gezin. ':''}<a href="#r-${r.id}">Naar het recept</a></p>${ids.filter(id=>I[id].groep!=='Voorraad').map(id=>teller('l'+n+'|'+r.id+id,`<span>${esc(I[id].naam)}</span><b>${koop(id,t[id])}</b>`)).join('')}${k.length?`<p class="mut" style="margin-top:8px">Heb je dit nog in huis? ${k.map(id=>esc(klein(I[id].naam))).join(', ')}.</p>`:''}`}).join('')}
  ${ORDE.filter(g=>per(g).length).map(g=>`<h2>${g}</h2>${per(g).map(id=>teller('l'+n+'|'+id,`<span>${esc(I[id].naam)}</span><b>${koop(id,t[id].g)}</b><small>${esc(groot([...t[id].r].join(', ')))}${I[id].tip?'. '+esc(I[id].tip):''}</small>`)).join('')}`).join('')}
  ${w.extra.length?`<h2>Eenmalig</h2>${w.extra.map(x=>teller('l'+n+'|'+x,`<span>${esc(x)}</span>`)).join('')}`:''}
  <h2>Heb je dit nog in huis?</h2><p>${per('Voorraad').map(id=>esc(klein(I[id].naam))).join(', ')}, peper en zout.</p>${Object.values(PP.reduce((o,p)=>{periode(w,p).forEach(m=>{const r=RR[p][m.recept];if(r&&thuis(r))(o[m.datum+r.id]??={r,d:m.datum,p:[]}).p.push(NAAM[p])});return o},{})).map(x=>`<p style="margin-top:10px">${x.p.join(' en ')}, ${vol(x.d)}: <a href="#r-${x.r.id}">${esc(klein(x.r.kort))}</a>. ${groot([...new Set(regels(x.r).map(y=>y[0]))].filter(id=>I[id].groep!=='Voorraad').map(id=>esc(klein(I[id].naam))).join(', '))}.</p>`).join('')}</div>
@@ -511,9 +511,10 @@ document.addEventListener('click',e=>{const wi=e.target.closest('[data-wie]');if
  const bo=e.target.closest('[data-bord]');if(bo){const[s,x]=bo.dataset.bord.split('|');if(x==='n')delete bord[dk(s)];else bord[dk(s)]=x;deelDag(s);return herteken(`[data-bord="${s}|${x}"]`)}
  const b=e.target.closest('[data-r]');if(!b)return;porties[b.dataset.r]=+b.dataset.n;herteken(`[data-r="${b.dataset.r}"][data-n="${b.dataset.n}"]`)});
 // Z: elke werkdag hetzelfde ritme. De prep, de lunch in het weekend en een gepland avondrecept zijn dezelfde als bij E.
-const dagenZ=()=>A[E].map(d=>{const n=(wd(d.datum)+6)%7,k=S.weken?.[d.week]||{},hij=d.momenten.find(m=>RR[E][m.recept]?.bak)?.recept,av=d.momenten.find(m=>m.wat==='Avondeten'&&m.recept),pr=d.momenten.find(m=>m.prep),
+// Eet Z ergens anders, dan staat bij het avondeten van E "zij", bijvoorbeeld {"tip":"..."}. Kookt E voor minder mensen, dan staat er "voor" met het aantal porties.
+const dagenZ=()=>A[E].map(d=>{const n=(wd(d.datum)+6)%7,k=S.weken?.[d.week]||{},hij=d.momenten.find(m=>RR[E][m.recept]?.bak)?.recept,eten=d.momenten.find(m=>m.wat==='Avondeten'),av=eten?.recept&&!eten.zij&&eten,pr=d.momenten.find(m=>m.prep),
  lunch=n<5?k.lunch?.[n]||weekVan(d.week).prep.bakken.map(b=>b[0]).find(x=>x!==hij)||hij:k.weekend?.[n-5]||d.momenten.find(m=>m.wat==='Lunch'&&m.recept)?.recept||S.vast.weekend[n-5];
- return{datum:d.datum,week:d.week,momenten:[...S[n<5?'werk':'weekend'].map(m=>m.wat==='Lunch'?{...m,recept:lunch}:m.kies?{...m,recept:k.snack?.[n]||S.vast.snack[n]}:m.vrij&&av?av:m),...(pr?[pr]:[])].map(m=>m.mee&&!werkdag(d.datum)?{...m,mee:0}:m)}});
+ return{datum:d.datum,week:d.week,momenten:[...S[n<5?'werk':'weekend'].map(m=>m.wat==='Lunch'?{...m,recept:lunch}:m.kies?{...m,recept:k.snack?.[n]||S.vast.snack[n]}:m.vrij&&av?av:m.vrij&&eten?.zij?{...m,...eten.zij}:m),...(pr?[pr]:[])].map(m=>m.mee&&!werkdag(d.datum)?{...m,mee:0}:m)}});
 
 /* Inhoud uit de database klaarzetten */
 function inhoud(){const alle=s=>Object.entries(THUIS.docs).filter(([p])=>p.startsWith('inhoud/'+s+'/')).map(([,x])=>x),een=s=>THUIS.docs['inhoud/'+s],op=een('instelling');if(!op)return false;
