@@ -60,7 +60,7 @@ async function stuur(code: string, t: Rij, m: Rij) {
   try {
     const r = await fetch(t.endpoint, { method: 'POST', headers: { Authorization: await bewijs(t.endpoint), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '60', Urgency: 'high' }, body: await versleutel(t, inhoud) });
     const uit = await r.text();
-    if (r.status === 404 || r.status === 410) await db(code, 'uit', { endpoint: t.endpoint });
+    if (r.status === 404 || r.status === 410 || /BadWebPushToken|VapidPkHashMismatch/.test(uit)) await db(code, 'uit', { endpoint: t.endpoint }); // app verwijderd
     if (!r.ok) console.error('melding niet aangekomen', r.status, new URL(t.endpoint).host, uit.slice(0, 200));
     return r.status;
   } catch (e) { console.error('melding mislukt', String(e)); return 0; }
