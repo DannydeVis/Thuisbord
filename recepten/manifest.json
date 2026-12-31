@@ -1,0 +1,17 @@
+{
+ "name": "Receptenboek",
+ "short_name": "Recepten",
+ "lang": "nl",
+ "display": "standalone",
+ "scope": "../",
+ "background_color": "#3a1840",
+ "theme_color": "#3a1840",
+ "icons": [
+  {
+   "src": "icoon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}

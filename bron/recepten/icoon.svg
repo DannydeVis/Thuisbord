@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<rect width="512" height="512" fill="#3a1840"/>
+<!-- schaduwvlak van de kaft -->
+<path d="M64 150c0-12 9-21 21-21h150c9 0 17 4 21 10 4-6 12-10 21-10h150c12 0 21 9 21 21v232c0 12-9 21-21 21H284c-12 0-20 5-28 14-8-9-16-14-28-14H85c-12 0-21-9-21-21z" fill="#ffb320"/>
+<!-- bladzijden -->
+<path d="M88 118c62-14 118-8 160 22v250c-42-28-98-34-160-20z" fill="#fff"/>
+<path d="M424 118c-62-14-118-8-160 22v250c42-28 98-34 160-20z" fill="#fff"/>
+<!-- links een bord -->
+<g transform="rotate(4 168 246)"><circle cx="168" cy="246" r="58" fill="#ffb320"/><circle cx="168" cy="246" r="34" fill="#fff"/><circle cx="168" cy="246" r="20" fill="#6f9f4a"/></g>
+<!-- rechts de stappen -->
+<g fill="none" stroke="#5a3061" stroke-width="18" stroke-linecap="round"><path d="M298 196c30-15 62-21 94-19"/><path d="M298 246c30-15 62-21 94-19"/><path d="M298 296c22-11 44-17 66-19"/></g>
+</svg>

@@ -1,0 +1,16 @@
+/* Gedeeld: bovenkant van het scherm, code invullen en de uitleg voor het beginscherm. Kleuren komen uit de app zelf. */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--pk);z-index:9}
+header{padding-top:env(safe-area-inset-top,0px)}
+html.poort,html.poort body{overflow:hidden}
+#poort{position:fixed;inset:0;z-index:20;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--pk);color:#fff;font-size:18px}
+#poort>div{min-height:100%;max-width:440px;margin:auto;padding:calc(34px + env(safe-area-inset-top,0px)) 24px calc(34px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px}
+#poort img{background:none;margin:0 0 4px -11px}#poort h1{font-size:36px;color:#fff}#poort p{margin:0;max-width:34ch}
+#poort form{width:100%;display:grid;gap:10px;margin-top:6px}#poort label{font-weight:600}
+#poort input{width:100%;height:58px;border:0;border-radius:14px;padding:0 16px;font-size:20px;background:#fff;color:#1b1b1b;letter-spacing:.02em}
+#poort button{width:100%;min-height:56px;border:0;border-radius:14px;padding:0 18px;font-weight:700;font-size:18px;background:var(--pa);color:var(--pi);touch-action:manipulation}
+#poort .pfout{font-weight:600}#poort .pfout:empty{display:none}
+#poort ol{list-style:none;counter-reset:p;margin:6px 0 8px;padding:0;display:grid;gap:16px}#poort li{counter-increment:p;display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start}
+#poort li::before{content:counter(p);width:34px;height:34px;border-radius:50%;background:#fff;color:var(--pk);display:grid;place-items:center;font-weight:700}#poort li span{padding-top:3px;line-height:1.4}
+#poort svg{width:24px;height:24px;vertical-align:-5px;margin:0 1px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#poort details{width:100%;margin-top:4px}#poort summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:4px;list-style:none}#poort summary::-webkit-details-marker{display:none}
+#poort details p{margin-bottom:12px;max-width:none}#poort .pcode{display:block;font-size:19px;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}#poort details button,#poort #verder{background:#ffffff26;color:#fff}
