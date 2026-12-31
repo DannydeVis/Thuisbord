@@ -16,6 +16,7 @@ Ook deze apps zijn leeg en vragen om een geheime code. Recepten, planning en tra
 - `index.html`, `sw.js`, `versie.json`: de gebouwde pagina. Niet met de hand aanpassen.
 - `bron/`: de losse bestanden. Bouwen met `node bron/bouw.mjs`.
 - `bron/apps/`: het deel dat `recepten/` en `sport/` samen gebruiken. Bouwen met `node bron/apps/bouw.mjs`. De database staat in `bron/apps/database.sql`, alles gaat via `public.thuisapps`.
+- `bron/apps/melding/`: de server die een melding stuurt als je rust erop zit, ook als je telefoon op slot is (Supabase Edge Function `thuis-melding`, database in `bron/apps/melding.sql`).
 - `bron/database.sql`: de database (Supabase, eigen schema `thuisbord`). Alles gaat via de functie `public.thuisbord`.
 
 Het bord en de apps kijken elke 10 minuten of er een nieuwe versie is en laden die zelf.
