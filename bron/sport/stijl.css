@@ -15,6 +15,8 @@ main{padding:22px 0 150px}#list{display:grid;gap:34px;grid-template-columns:minm
 .paar{display:grid;gap:34px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}article{max-width:640px;scroll-margin-top:12px}
 article h3{font-size:30px}.app{color:var(--mut);margin:2px 0 10px;font-size:15px}
 .blok{border-top:4px solid var(--ink);padding-top:14px;scroll-margin-top:8px}.bkop{margin-bottom:18px;max-width:70ch}.bkop h2{font-size:24px}.bkop p{margin:4px 0 10px}
+.om{list-style:none;counter-reset:om;margin:10px 0;padding:0}.om li{counter-increment:om;display:flex;align-items:center;gap:10px;min-height:36px}.om li::before,.nr{content:counter(om);flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 18px/1 "Barlow Condensed",sans-serif}
+.nr{margin-right:10px;vertical-align:5px}
 .bkop button,.knoppen button,.klein button,.uitslag button{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--soft);font-weight:600}
 .pic{position:relative;background:#f1efec;color:#161616;border-radius:10px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
 .pic figure{margin:0}.pic img{display:block;width:100%;height:auto}.pic img{--h:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000);--v:linear-gradient(0deg,#0000,#000 9%);-webkit-mask:var(--h),var(--v);-webkit-mask-composite:source-in;mask:var(--h),var(--v);mask-composite:intersect}.pic figcaption{padding:4px 12px 13px;font-size:15px;font-weight:600}

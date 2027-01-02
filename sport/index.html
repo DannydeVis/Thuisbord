@@ -39,6 +39,8 @@ main{padding:22px 0 150px}#list{display:grid;gap:34px;grid-template-columns:minm
 .paar{display:grid;gap:34px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}article{max-width:640px;scroll-margin-top:12px}
 article h3{font-size:30px}.app{color:var(--mut);margin:2px 0 10px;font-size:15px}
 .blok{border-top:4px solid var(--ink);padding-top:14px;scroll-margin-top:8px}.bkop{margin-bottom:18px;max-width:70ch}.bkop h2{font-size:24px}.bkop p{margin:4px 0 10px}
+.om{list-style:none;counter-reset:om;margin:10px 0;padding:0}.om li{counter-increment:om;display:flex;align-items:center;gap:10px;min-height:36px}.om li::before,.nr{content:counter(om);flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 18px/1 "Barlow Condensed",sans-serif}
+.nr{margin-right:10px;vertical-align:5px}
 .bkop button,.knoppen button,.klein button,.uitslag button{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--soft);font-weight:600}
 .pic{position:relative;background:#f1efec;color:#161616;border-radius:10px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
 .pic figure{margin:0}.pic img{display:block;width:100%;height:auto}.pic img{--h:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000);--v:linear-gradient(0deg,#0000,#000 9%);-webkit-mask:var(--h),var(--v);-webkit-mask-composite:source-in;mask:var(--h),var(--v);mask-composite:intersect}.pic figcaption{padding:4px 12px 13px;font-size:15px;font-weight:600}
@@ -127,7 +129,7 @@ html.poort,html.poort body{overflow:hidden}
    Alles wat een app bewaart is een stuk met een pad, zoals week/2 of log/2027-01-01_benen.
    Het staat meteen op het toestel en gaat daarna naar de database. Zonder internet wacht het tot later. */
 const THUIS = (() => {
-  const TEST = window.THUIS_TEST || null, APP = 'sport', NAAM = 'Work-out', VERSIE = 'f8da236a8f', TEMPO = 20000;
+  const TEST = window.THUIS_TEST || null, APP = 'sport', NAAM = 'Work-out', VERSIE = '07794b103c', TEMPO = 20000;
   const API = TEST?.url || 'https://etifamdwqxjfaeaordlr.supabase.co/rest/v1/rpc/thuisapps', SLEUTEL = 'sb_publishable_t_6rQ-vNF0WcC9IOCBspEQ_R9harLx3';
   const lees = (k) => { try { return JSON.parse(localStorage.getItem('thuis-' + k)); } catch { return null; } };
   const bewaar = (k, x) => { try { if (x == null) localStorage.removeItem('thuis-' + k); else localStorage.setItem('thuis-' + k, JSON.stringify(x)); } catch { /* vol of dicht: dan alleen in het geheugen */ } };
@@ -268,7 +270,7 @@ const boek=THUIS.docs,schrijf=(pad,x)=>THUIS.zet(pad,x||null),tw=n=>String(n).pa
 function staat(){const e=$('sync');if(e)e.textContent=THUIS.wachten?'Bewaard op dit toestel. Zodra er verbinding is, gaat het door naar je logboek.':'Alles is bewaard. Claude kan het lezen als je \u201cNieuwe week\u201d zegt.'}
 // Per oefening: k sleutel, n naam, kort, app naam in de sportschool, kg startgewicht, per wat die kilo's zijn, s sets, r [laagste, hoogste] herhalingen, schat 1 als het gewicht een schatting is,
 // hoe stappen, why waarom, note extra uitleg, warm aantal lichte sets vooraf, kant label herhalingen, stap "dumbbell" of een getal (kleinste stap in kg, anders 2,5), zwaar 1 = 2 minuten rust na elkaar, alleen rust in seconden na elkaar.
-// Per blok: o 1 of 2 oefeningen (2 doe je om en om), r rust in seconden, extra = mag je overslaan, tip.
+// Per blok: o 1 of 2 oefeningen (2 wissel je af), r rust in seconden, extra = mag je overslaan, tip.
 let days={},OEF={},C=null,M=null;
 function inhoud(){const l=Object.entries(boek).filter(([p])=>p.startsWith('inhoud/dag/')).map(([,x])=>x).sort((a,b)=>a.nr-b.nr);if(!l.length)return false;
  days={};OEF={};for(const d of l){const x=days[d.id]={...d,b:d.b.map(b=>({...b,o:b.o.map(o=>({note:'',warm:0,kant:'herhalingen',...o}))}))};x.b.forEach((b,i)=>b.o.forEach(o=>{OEF[d.id+'-'+o.k]={...o,dag:d.id,blok:i}}))}
@@ -372,11 +374,15 @@ function werkHTML(id){const x=OEF[id],a=advies(id),l=boek[pad(id)],r=setsVan(l),
 const tijd=s=>({45:'45 seconden',60:'1 minuut',75:'75 seconden',90:'anderhalve minuut',120:'2 minuten'})[s];
 // Zware oefeningen 2 minuten rust als je ze na elkaar doet, de rest 75 seconden.
 const alleen=x=>x.alleen||(x.zwaar?120:75);
+const nr2=x=>{const o=days[x.dag].b[x.blok].o;return o.length>1?`<span class="nr">${o.findIndex(y=>y.k===x.k)+1}</span>`:''};
 function oefHTML(id){const x=OEF[id],rt=C?.tips[nuCheck()]?.[id],uit=uitOpen.get(id)??!logs().some(l=>l.oef===id);
- return `<article id="oef-${id}"><h3>${esc(x.n)}</h3><p class="app">In de sportschool: ${esc(x.app)}</p>${rt?`<p class="let">${tekst(rt)}</p>`:''}${plaat(x.k,esc(x.n))}<div class="werk" id="werk-${id}">${werkHTML(id)}</div><details class="uitleg" data-uit="${id}"${uit?' open':''}><summary>Zo doe je hem</summary><ol>${x.hoe.map(h=>`<li>${tekst(h)}</li>`).join('')}</ol>${x.note?`<p>${tekst(x.note)}</p>`:''}<p><b>Waarom:</b> ${tekst(x.why)}</p></details></article>`}
-const kop=(d,b,i)=>{const[x,y]=b.o,l=y&&los(d,i);return`<h2>Blok ${i+1}${y?l?', na elkaar':', om en om':''}</h2><p>${b.extra?tekst(b.extra)+' ':''}${!y?`${x.s} sets met ${tijd(b.r)} rust ertussen.`:l?`Eerst alle sets van de eerste, dan de tweede. Je rust ${alleen(x)===alleen(y)?tijd(alleen(x)):'75 seconden tot 2 minuten'} na elke set.`:`Doe 1 set van de eerste en meteen 1 set van de tweede. Rust dan ${tijd(b.r)}. Zo ${x.s} rondes.`}${b.tip&&!l?' '+tekst(b.tip):''}</p>${y?`<button data-los="${d}" data-i="${i}">${l?'Toch om en om':'Te druk? Doe ze na elkaar'}</button>`:''}`};
+ return `<article id="oef-${id}"><h3>${nr2(x)}${esc(x.n)}</h3><p class="app">In de sportschool: ${esc(x.app)}</p>${rt?`<p class="let">${tekst(rt)}</p>`:''}${plaat(x.k,esc(x.n))}<div class="werk" id="werk-${id}">${werkHTML(id)}</div><details class="uitleg" data-uit="${id}"${uit?' open':''}><summary>Zo doe je hem</summary><ol>${x.hoe.map(h=>`<li>${tekst(h)}</li>`).join('')}</ol>${x.note?`<p>${tekst(x.note)}</p>`:''}<p><b>Waarom:</b> ${tekst(x.why)}</p></details></article>`}
+// Twee oefeningen in een blok: de namen staan erbij en de nummers zijn dezelfde als bij de oefeningen eronder.
+const kop=(d,b,i)=>{const[x,y]=b.o,l=y&&los(d,i),n=o=>`<b>${esc(o.kort)}</b>`,ex=b.extra?tekst(b.extra)+' ':'',tip=b.tip&&!l?' '+tekst(b.tip):'';
+ if(!y)return`<h2>Blok ${i+1}</h2><p>${ex}${x.s} sets met ${tijd(b.r)} rust ertussen.${tip}</p>`;
+ return`<h2>Blok ${i+1}: ${l?'na elkaar':'wissel deze 2 af'}</h2>${ex?`<p>${ex}</p>`:''}<ol class="om">${(l?[`Eerst ${x.s} sets ${n(x)}`,`Daarna ${y.s} sets ${n(y)}`]:[`1 set ${n(x)}`,`Meteen erna 1 set ${n(y)}`,groot(tijd(b.r))+' rust']).map(t=>`<li><span>${t}</span></li>`).join('')}</ol><p>${l?`Rust ${alleen(x)===alleen(y)?tijd(alleen(x)):'75 seconden tot 2 minuten'} na elke set.`:`Doe dit ${x.s} keer. Tik na elke set op Set klaar, dan wijst de app de volgende aan.`}${tip}</p><button data-los="${d}" data-i="${i}">${l?'Toch afwisselen':'Liever na elkaar? Tik hier'}</button>`};
 const stand=(d,b)=>{const ids=b.o.map(x=>d+'-'+x.k),n=ids.reduce((s,q)=>s+setsVan(boek[pad(q)]).length,0);return{n,van:b.o.reduce((s,x)=>s+x.s,0),af:n>0&&ids.every(q=>openSet(q)<0)}};
-const lijstje=d=>days[d].b.map((b,i)=>{const s=stand(d,b);return`<li><button data-naar="${i}" class="${s.af?'af':s.n?'bezig':''}"><i></i><span><b>${b.o.map(x=>esc(x.kort)).join(' + ')}</b>${b.extra?'Mag je overslaan':b.o.length>1?`${b.o[0].s} rondes${los(d,i)?', na elkaar':' om en om'}`:b.o[0].s+' sets'}</span><small>${s.n?s.n+' van '+s.van:''}</small></button></li>`}).join('');
+const lijstje=d=>days[d].b.map((b,i)=>{const s=stand(d,b);return`<li><button data-naar="${i}" class="${s.af?'af':s.n?'bezig':''}"><i></i><span><b>${b.o.map(x=>esc(x.kort)).join(' + ')}</b>${b.extra?'Mag je overslaan':b.o.length>1?los(d,i)?`${b.o[0].s} sets per oefening, na elkaar`:`${b.o[0].s} rondes, wissel ze af`:b.o[0].s+' sets'}</span><small>${s.n?s.n+' van '+s.van:''}</small></button></li>`}).join('');
 const piepAan=()=>!lees('train-instel').stil;
 const plan=d=>`<section class="plan"><h2>Daarna je training</h2><ol id="lijstje">${lijstje(d)}</ol><p>${tekst(days[d].kort)}</p><h3>Zo vul je in</h3><p>Tik na elke set op <b>Set klaar</b>. Kg en herhalingen staan al ingevuld. Ging het anders, pas het dan aan. Stop als je er nog 1 of 2 zou kunnen. De pagina rekent uit wat je de volgende keer pakt.</p><h3>Seintje na je rust</h3><p>Je hoort 3 piepjes en het scherm knippert geel. Je muziek speelt gewoon door. Zet je telefoon dan niet op stil.<span id="wakker"></span></p><div class="knoppen"><button data-proef="1">Laat horen</button><button data-piep="1" aria-pressed="${piepAan()}">${piepAan()?'Piep staat aan':'Piep staat uit'}</button></div><div id="meld"></div></section>`;
 function show(){const h=THUIS.route(),E=boek['inhoud/eten'],v=days[h]||h==='eten'&&E||h==='meten'&&M?h:(Object.values(days).find(d=>d.wd.includes(new Date().getDay()))||Object.values(days)[0]).id;
