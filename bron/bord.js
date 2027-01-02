@@ -3,7 +3,9 @@ var KL = {
   blauw: { diep: '#0B3566', wand: '#69BFFF', vloer: '#2478CC', bg: 'repeating-linear-gradient(90deg,#69BFFF 0 52px,#7ACAFF 52px 104px)', vlag: ['#fff', '#FFD84D'], ring: '#0B3566', nbg: 'repeating-linear-gradient(90deg,#10305C 0 52px,#133768 52px 104px)', nvloer: '#0A2142', nt: '#A9CBF2' },
   roze: { diep: '#6E0B45', wand: '#FF9CCC', vloer: '#D93A8E', bg: 'radial-gradient(circle,#FFB3D8 0 10px,transparent 11px) 0 0/62px 62px,#FF9CCC', vlag: ['#FFD84D', '#fff'], ring: '#A3176A', nbg: 'radial-gradient(circle,#64234D 0 10px,transparent 11px) 0 0/62px 62px,#551640', nvloer: '#3A0C2B', nt: '#F0B3D3' }
 };
-var KAMERPLAAT = { beer: 1, boeken: 1, bed: 1, sokken: 1, speelgoed: 1, mand: 1 };
+/* klusjes met deze plaatjes hangen in de kamers, de andere in de gang */
+var KAMERPLAAT = { beer: 1, boeken: 1, bed: 1, sokken: 1, speelgoed: 1, mand: 1, kamer: 1, bureau: 1, kast: 1, knutsel: 1, huiswerk: 1 };
+var TUINPLAAT = { blad: 1, plant: 1, hark: 1, gieter: 1 };
 var B = { rust: 0, deel: '', gepoetst: 0, minuut: '', kijk: null, poets: {}, vraag: null, vraagKlok: 0, munten: {}, nieuw: {}, html: {}, aan: 0, klok: 0, vuur: 0 };
 
 function deelNu() {
@@ -194,7 +196,7 @@ function jasMorgen(d, wanneer) {
   a = jasAdvies(w); return gang(wanneer + ' ' + (w.sneeuw ? 'sneeuw' : w.regen ? 'regen' : w.zon ? 'zon' : 'droog'), 'Het wordt ' + w.warmst + ' graden.', a.n ? 'Hang je ' + a.n + ' vast klaar.' : 'Je hebt geen jas nodig.', [w.sneeuw ? 'sneeuw' : w.regen ? 'paraplu' : w.zon ? 'zon' : 'jas'], true);
 }
 function samenVak(c, st, plek) {
-  var t = c.plaat === 'blad' || c.plaat === 'plant', kl = t ? ['#1E4711', '#CFEFA9', '#4F9E35'] : ['#553200', '#FFC933', '#DB8F0A'];
+  var t = !!TUINPLAAT[c.plaat], kl = t ? ['#1E4711', '#CFEFA9', '#4F9E35'] : ['#553200', '#FFC933', '#DB8F0A'];
   if (plek === 2 && !t) kl = ['#553200', '#FFDD7A', '#DB8F0A'];
   return '<section class="vak samen" aria-label="' + esc(c.naam) + '" style="left:' + (plek === 2 ? 852 : 424) + 'px;color:' + kl[0] + ';background:' + kl[1] + '"><div class="vloer" style="background:' + kl[2] + '"></div>'
     + (t ? '<svg class="gras" width="416" height="44" viewBox="0 0 416 44"><path d="M0 14Q104 0 208 12T416 8V44H0Z" fill="#4F9E35"/><path d="M206 30q10-14 22-6q-6 14-22 6Z" fill="#E8792B"/><path d="M262 34q14-8 20 4q-12 8-20-4Z" fill="#D9412B"/><path d="M330 28q12-12 22-2q-8 12-22 2Z" fill="#E8A32B"/><path d="M150 36q10-10 20 0q-10 8-20 0Z" fill="#E8A32B"/></svg>' : '')

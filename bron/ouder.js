@@ -31,25 +31,37 @@ function voorWie(w) {
   return '<fieldset><legend>Voor wie?</legend><div class="wie3">' + S.kinderen.map(function (k) { return '<button type="button" data-o="wie" data-w="' + k.id + '" aria-pressed="' + (w === k.id) + '" style="background:' + KL[k.kleur].wand + ';color:' + KL[k.kleur].diep + '">' + esc(k.naam) + '</button>'; }).join('')
     + '<button type="button" data-o="wie" data-w="" aria-pressed="' + (w == null) + '" style="background:linear-gradient(90deg,' + S.kinderen.map(function (k, i) { return KL[k.kleur].wand + ' ' + (i ? '50%' : '0 50%'); }).join(',') + ') border-box;color:#2A1B5E">Allebei</button></div></fieldset>';
 }
-function platen(l, p) { return '<fieldset><legend>Plaatje</legend><div class="platen">' + l.map(function (n) { return '<button type="button" data-o="plaat" data-p="' + n + '" aria-label="' + n + '" aria-pressed="' + (n === p) + '">' + plaat(n, 46) + '</button>'; }).join('') + '</div></fieldset>'; }
+/* het plaatje staat voor wat je typt en gaat vanzelf mee, met een tik kies je een ander */
+var MEER = '<i><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M2 2l4 4 4-4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i>';
+function plaatKnop(f, d, i, wat) { return '<button type="button" class="plaatje" data-o="kies" data-i="' + i + '" aria-expanded="' + (f.kies === i) + '" aria-label="Ander plaatje' + wat + '">' + plaat(d.plaat, 50) + MEER + '</button>'; }
+function kiezer(soort, f, d, i) {
+  if (f.kies !== i) return '';
+  return '<div class="kiezer">' + groepen(soort).map(function (g) {
+    return '<h3>' + g.kop + '</h3><div class="platen">' + g.l.map(function (x) { return '<button type="button" data-o="plaat" data-p="' + x.n + '" data-t="' + esc(x.lang) + '" aria-label="' + esc(x.lang) + '" aria-pressed="' + (x.n === d.plaat) + '">' + plaat(x.n, 46) + '<span>' + esc(x.kort) + '</span></button>'; }).join('') + '</div>';
+  }).join('') + '</div>';
+}
+function naamVeld(soort, f, vraag, max) {
+  return '<label for="naam">' + vraag + '</label><div class="metplaat">' + plaatKnop(f, f, 0, '') + '<input id="naam" name="naam" maxlength="' + max + '" enterkeyhint="done" value="' + esc(f.naam) + '"></div><p class="tip">Tik op het plaatje om een ander te kiezen.</p><p class="fout" role="alert"></p>' + kiezer(soort, f, f, 0);
+}
 function schakel(a, t) { return '<button type="button" class="schakel" role="switch" aria-checked="' + a + '" data-o="week"><span>' + t + '</span><i></i></button>'; }
 
 function klusjeBlad(f) {
-  return bovenblad(f.id ? 'Klusje aanpassen' : 'Nieuw klusje') + '<form class="blad" autocomplete="off"><label>Wat moet er gebeuren?<input name="naam" maxlength="40" enterkeyhint="done" value="' + esc(f.naam) + '"></label><p class="fout" role="alert"></p>'
+  return bovenblad(f.id ? 'Klusje aanpassen' : 'Nieuw klusje') + '<form class="blad" autocomplete="off">' + naamVeld('klusje', f, 'Wat moet er gebeuren?', 40)
     + '<div class="veld"><label for="geld">Hoeveel verdienen ze ermee?</label><div class="stap"><button type="button" data-o="min" aria-label="Minder"><svg width="28" height="28" viewBox="0 0 28 28"><path d="M4 14H24" stroke="#2A1B5E" stroke-width="5" stroke-linecap="round"/></svg></button><input id="geld" name="geld" inputmode="decimal" enterkeyhint="done" value="' + geld(f.cent) + '"><button type="button" data-o="plus" aria-label="Meer"><svg width="28" height="28" viewBox="0 0 28 28"><path d="M4 14H24M14 4V24" stroke="#2A1B5E" stroke-width="5" stroke-linecap="round"/></svg></button></div></div>'
-    + voorWie(f.kind) + platen(KLUSPLATEN, f.plaat) + schakel(f.elke_week, 'Elke week opnieuw')
+    + voorWie(f.kind) + schakel(f.elke_week, 'Elke week opnieuw')
     + (f.id ? '<fieldset><legend>Deze week klaar</legend><div class="wie3 twee">' + S.kinderen.filter(function (k) { return f.kind == null || f.kind === k.id; }).map(function (k) { var a = f.klaar.indexOf(k.id) >= 0; return '<button type="button" data-o="klaar" data-w="' + k.id + '" aria-pressed="' + a + '" style="background:' + KL[k.kleur].wand + ';color:' + KL[k.kleur].diep + '">' + (a ? '✓ ' : '') + esc(k.naam) + '</button>'; }).join('') + '</div></fieldset>' : '')
     + '<button class="groot groen">Zet op het bord</button>' + (f.id ? '<button type="button" class="lijn rood" data-o="weg">Haal van het bord</button>' : '') + '</form>';
 }
 function etenBlad(f) {
-  return bovenblad('Avondeten') + '<form class="blad" autocomplete="off">' + f.dagen.map(function (x, i) {
-    return '<label class="eetdag">' + plaat(x.plaat, 48) + '<span>' + (i === 0 ? 'Vanavond' : i === 1 ? 'Morgen' : dagnaam(x.d) + ' ' + datum(x.d)) + '<input name="e' + i + '" maxlength="40" enterkeyhint="next" value="' + esc(x.tekst) + '" placeholder="Nog een verrassing"></span></label>';
+  return bovenblad('Avondeten') + '<form class="blad" autocomplete="off"><p class="tip">Tik op een plaatje om een ander te kiezen.</p>' + f.dagen.map(function (x, i) {
+    var dag = i === 0 ? 'Vanavond' : i === 1 ? 'Morgen' : dagnaam(x.d) + ' ' + datum(x.d);
+    return '<div class="metplaat eetdag">' + plaatKnop(f, x, i, ' voor ' + dag.toLowerCase()) + '<label>' + dag + '<input name="e' + i + '" maxlength="40" enterkeyhint="next" value="' + esc(x.tekst) + '" placeholder="Nog een verrassing"></label></div>' + kiezer('eten', f, x, i);
   }).join('') + '<p class="fout" role="alert"></p><button class="groot groen">Zet op het bord</button></form>';
 }
 function afspraakBlad(f) {
-  return bovenblad(f.id ? 'Afspraak aanpassen' : 'Nieuwe afspraak') + '<form class="blad" autocomplete="off"><label>Wat is er?<input name="naam" maxlength="24" enterkeyhint="done" value="' + esc(f.naam) + '"></label><p class="fout" role="alert"></p>'
+  return bovenblad(f.id ? 'Afspraak aanpassen' : 'Nieuwe afspraak') + '<form class="blad" autocomplete="off">' + naamVeld('afspraak', f, 'Wat is er?', 24)
     + voorWie(f.kind) + '<div class="twee"><label>Dag<input type="date" name="datum" value="' + f.datum + '"></label><label>Hoe laat?<input type="time" name="tijd" value="' + esc(f.tijd || '') + '"></label></div>' + schakel(f.elke_week, 'Elke week')
-    + '<label>Wat moet er mee? (mag leeg)<input name="mee" maxlength="30" enterkeyhint="done" value="' + esc(f.mee || '') + '" placeholder="zwemtas mee"></label>' + platen(AFSPRAAKPLATEN, f.plaat)
+    + '<label>Wat moet er mee? (mag leeg)<input name="mee" maxlength="30" enterkeyhint="done" value="' + esc(f.mee || '') + '" placeholder="zwemtas mee"></label>'
     + '<button class="groot groen">Zet op het bord</button>' + (f.id ? '<button type="button" class="lijn rood" data-o="weg">Haal weg</button>' : '') + '</form>';
 }
 function tijdenBlad(f) {
@@ -90,16 +102,22 @@ function stuur(doe, data, m) {
 function ouderTik(doe, x) {
   var f = O.f, id = +x.getAttribute('data-id'), w = x.getAttribute('data-w'), vind = function (l) { return l.filter(function (y) { return y.id === id; })[0]; };
   if (doe === 'terug') return terugNaarLijst();
-  if (doe === 'klusje') { var c = id && vind(metRij(S).klusjes); return naar('klusje', c ? JSON.parse(JSON.stringify(c)) : { naam: '', cent: 50, plaat: 'bezem', kind: null, elke_week: true, klaar: [], raad: true }); }
-  if (doe === 'afspraak') { var a = id && vind(S.afspraken); return naar('afspraak', a ? JSON.parse(JSON.stringify(a)) : { naam: '', plaat: 'ster', kind: null, datum: nu().dag, elke_week: false, tijd: '', mee: '', raad: true }); }
-  if (doe === 'eten') return naar('eten', { dagen: [0, 1, 2, 3, 4, 5, 6].map(function (i) { var d = plusDagen(nu().dag, i), e = S.eten[d]; return { d: d, tekst: e ? e.tekst : '', plaat: e ? e.plaat : 'bord', was: e ? e.tekst : '' }; }) });
+  if (doe === 'klusje') { var c = id && vind(metRij(S).klusjes); return naar('klusje', c ? zelf(c, 'klusje') : { naam: '', cent: 50, plaat: ANDERS.klusje, kind: null, elke_week: true, klaar: [] }); }
+  if (doe === 'afspraak') { var a = id && vind(S.afspraken); return naar('afspraak', a ? zelf(a, 'afspraak') : { naam: '', plaat: ANDERS.afspraak, kind: null, datum: nu().dag, elke_week: false, tijd: '', mee: '' }); }
+  if (doe === 'eten') return naar('eten', { dagen: [0, 1, 2, 3, 4, 5, 6].map(function (i) { var d = plusDagen(nu().dag, i), e = S.eten[d]; return { d: d, tekst: e ? e.tekst : '', plaat: e ? e.plaat : ANDERS.eten, was: e ? e.tekst : '', wasplaat: e ? e.plaat : ANDERS.eten, vast: !!e && e.plaat !== raad(e.tekst, 'eten') }; }) });
   if (doe === 'tijden') return naar('tijden', JSON.parse(JSON.stringify(S.tijden)));
   if (doe === 'kijk') { O.y = window.scrollY; O.open = true; try { history.pushState({ blad: 'bord' }, ''); } catch (e) { /* geen geschiedenis */ } B.html = {}; el('app').innerHTML = ''; return tekenBord(true); }
   if (doe === 'betaald') { var z = zakdagNu(), t = metRij(S).kinderen.filter(function (k) { return teKrijgen(k) > 0; }).map(function (k) { return geld(teKrijgen(k)) + ' aan ' + k.naam; }).join(' en '); if (window.confirm('Heb je ' + t + ' gegeven?')) stuur('betaald', {}, z ? 'Staat genoteerd. De nieuwe week is begonnen.' : 'Staat genoteerd.'); return; }
   if (doe === 'terugzetten') return stuur('betaald_terug', {}, 'Het zakgeld staat weer open.');
   leesForm();
   if (doe === 'wie') f.kind = w === '' ? null : +w;
-  if (doe === 'plaat') { f.plaat = x.getAttribute('data-p'); f.raad = false; }
+  if (doe === 'kies') { var j = +x.getAttribute('data-i'); f.kies = f.kies === j ? null : j; }
+  if (doe === 'plaat') {
+    var nr = f.kies, g = f.dagen ? f.dagen[nr] : f, veld = f.dagen ? 'tekst' : 'naam';
+    g.plaat = x.getAttribute('data-p'); g.vast = true; f.kies = null;
+    if (!(g[veld] || '').trim()) g[veld] = x.getAttribute('data-t');
+    tekenOuder(); x = document.querySelector('.plaatje[data-i="' + nr + '"]'); if (x && x.scrollIntoView) x.scrollIntoView({ block: 'center' }); return;
+  }
   if (doe === 'week') f.elke_week = !f.elke_week;
   if (doe === 'plus') f.cent = Math.min(2000, f.cent < 50 ? f.cent + 10 : f.cent + 50);
   if (doe === 'min') f.cent = Math.max(0, f.cent <= 50 ? f.cent - 10 : f.cent - 50);
@@ -107,15 +125,22 @@ function ouderTik(doe, x) {
   if (doe === 'weg') { if (O.blad === 'klusje') return stuur('klusje_weg', { id: f.id }, f.naam + ' is van het bord af.'); return stuur('afspraak_weg', { id: f.id }, f.naam + ' is weg.'); }
   tekenOuder();
 }
+/* een bestaand klusje of een afspraak openen: een zelf gekozen plaatje blijft staan */
+function zelf(c, soort) { c = JSON.parse(JSON.stringify(c)); c.vast = c.plaat !== raad(c.naam, soort); return c; }
+function raadPlaat(d, t, soort, i) {
+  if (!t.trim()) d.vast = false;
+  var p = d.vast ? d.plaat : t.trim() ? raad(t, soort) : ANDERS[soort];
+  if (p !== d.plaat) { d.plaat = p; document.querySelector('.plaatje[data-i="' + i + '"] .pl').outerHTML = plaat(p, 50); }
+}
 function ouderTyp(x) {
   var f = O.f, n = x.name; if (!f) return;
-  if (n === 'naam') { foutmelding(''); if (f.raad) { var p = O.blad === 'klusje' ? raad(x.value, KLUSWOORD, 'bezem') : raad(x.value, AFSPRAAKWOORD, 'ster'); if (p !== f.plaat) { f.plaat = p; Array.prototype.forEach.call(document.querySelectorAll('.platen button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-p') === p); }); } } }
-  if (/^e\d$/.test(n)) { var d = f.dagen[+n.slice(1)], q = x.value.trim() ? raad(x.value, ETENWOORD, 'bord') : 'bord'; if (q !== d.plaat) { d.plaat = q; x.parentNode.parentNode.querySelector('.pl').outerHTML = plaat(q, 48); } }
+  if (n === 'naam') { foutmelding(''); raadPlaat(f, x.value, O.blad, 0); }
+  if (/^e\d$/.test(n)) raadPlaat(f.dagen[+n.slice(1)], x.value, 'eten', +n.slice(1));
 }
 function ouderKlaar() {
   leesForm(); var f = O.f, n = (f.naam || '').trim();
   if (O.blad === 'klusje') { if (!n) return foutmelding('Vul eerst in wat ze moeten doen.'); return stuur('klusje', { id: f.id || null, naam: n, cent: f.cent, plaat: f.plaat, kind: f.kind, elke_week: f.elke_week }, n + ' staat op het bord.'); }
   if (O.blad === 'afspraak') { if (!n) return foutmelding('Vul eerst in wat er is.'); return stuur('afspraak', { id: f.id || null, naam: n, plaat: f.plaat, kind: f.kind, datum: f.datum || nu().dag, elke_week: f.elke_week, tijd: f.tijd || null, mee: f.mee || null }, n + ' staat op het bord.'); }
   if (O.blad === 'tijden') return stuur('tijden', f, 'De tijden zijn bewaard.');
-  if (O.blad === 'eten') { var u = {}, k = 0; f.dagen.forEach(function (x) { if (x.tekst.trim() !== x.was) { u[x.d] = { tekst: x.tekst.trim(), plaat: x.plaat }; k++; } }); return k ? stuur('eten', u, 'Het avondeten staat op het bord.') : terugNaarLijst(); }
+  if (O.blad === 'eten') { var u = {}, k = 0; f.dagen.forEach(function (x) { if (x.tekst.trim() !== x.was || (x.was && x.plaat !== x.wasplaat)) { u[x.d] = { tekst: x.tekst.trim(), plaat: x.plaat }; k++; } }); return k ? stuur('eten', u, 'Het avondeten staat op het bord.') : terugNaarLijst(); }
 }
