@@ -129,7 +129,7 @@ html.poort,html.poort body{overflow:hidden}
    Alles wat een app bewaart is een stuk met een pad, zoals week/2 of log/2027-01-01_benen.
    Het staat meteen op het toestel en gaat daarna naar de database. Zonder internet wacht het tot later. */
 const THUIS = (() => {
-  const TEST = window.THUIS_TEST || null, APP = 'sport', NAAM = 'Work-out', VERSIE = '07794b103c', TEMPO = 20000;
+  const TEST = window.THUIS_TEST || null, APP = 'sport', NAAM = 'Work-out', VERSIE = 'f30cb14ccb', TEMPO = 20000;
   const API = TEST?.url || 'https://etifamdwqxjfaeaordlr.supabase.co/rest/v1/rpc/thuisapps', SLEUTEL = 'sb_publishable_t_6rQ-vNF0WcC9IOCBspEQ_R9harLx3';
   const lees = (k) => { try { return JSON.parse(localStorage.getItem('thuis-' + k)); } catch { return null; } };
   const bewaar = (k, x) => { try { if (x == null) localStorage.removeItem('thuis-' + k); else localStorage.setItem('thuis-' + k, JSON.stringify(x)); } catch { /* vol of dicht: dan alleen in het geheugen */ } };
@@ -270,10 +270,11 @@ const boek=THUIS.docs,schrijf=(pad,x)=>THUIS.zet(pad,x||null),tw=n=>String(n).pa
 function staat(){const e=$('sync');if(e)e.textContent=THUIS.wachten?'Bewaard op dit toestel. Zodra er verbinding is, gaat het door naar je logboek.':'Alles is bewaard. Claude kan het lezen als je \u201cNieuwe week\u201d zegt.'}
 // Per oefening: k sleutel, n naam, kort, app naam in de sportschool, kg startgewicht, per wat die kilo's zijn, s sets, r [laagste, hoogste] herhalingen, schat 1 als het gewicht een schatting is,
 // hoe stappen, why waarom, note extra uitleg, warm aantal lichte sets vooraf, kant label herhalingen, stap "dumbbell" of een getal (kleinste stap in kg, anders 2,5), zwaar 1 = 2 minuten rust na elkaar, alleen rust in seconden na elkaar.
+// meer = [nu, volgende keer] wat je doet als een oefening zonder gewicht te makkelijk is. vanaf en tot zijn datums: zo kan een oefening er een keer of voortaan anders staan.
 // Per blok: o 1 of 2 oefeningen (2 wissel je af), r rust in seconden, extra = mag je overslaan, tip.
 let days={},OEF={},C=null,M=null;
 function inhoud(){const l=Object.entries(boek).filter(([p])=>p.startsWith('inhoud/dag/')).map(([,x])=>x).sort((a,b)=>a.nr-b.nr);if(!l.length)return false;
- days={};OEF={};for(const d of l){const x=days[d.id]={...d,b:d.b.map(b=>({...b,o:b.o.map(o=>({note:'',warm:0,kant:'herhalingen',...o}))}))};x.b.forEach((b,i)=>b.o.forEach(o=>{OEF[d.id+'-'+o.k]={...o,dag:d.id,blok:i}}))}
+ days={};OEF={};for(const d of l){const x=days[d.id]={...d,b:d.b.map(b=>({...b,o:b.o.filter(o=>!(o.vanaf>iso())&&!(o.tot<iso())).map(o=>({note:'',warm:0,kant:'herhalingen',...o}))}))};x.b.forEach((b,i)=>b.o.forEach(o=>{OEF[d.id+'-'+o.k]={...o,dag:d.id,blok:i}}))}
  C=boek['inhoud/check']||null;M=boek['inhoud/meten']||null;
  $('nav').style.setProperty('--n',l.length+(boek['inhoud/eten']?1:0)+(M?1:0));$('nav').innerHTML=l.map(d=>`<a href="#${d.id}">${d.knop}</a>`).join('')+(boek['inhoud/eten']?'<a href="#eten">Eten</a>':'')+(M?'<a href="#meten">Meten</a>':'');return true}
 // Tekst uit de database: **vet** en [woorden](adres) mogen, de rest is gewone tekst.
@@ -319,7 +320,7 @@ function advies(id,voor=iso()){
  const w='Vorige keer, '+kd(v.datum)+': ',bijK=r.filter(q=>q.kg===K),op=rond(K+stap(id,K,1)),af=rond(Math.max(0,K-stap(id,K,-1)));
  const rustig=mis||gevoelig(id)&&(voor===iso()&&nuCheck()==='stijf'||Object.keys(boek).some(p=>p.startsWith('check/')&&boek[p]?.stand==='pijn'&&boek[p].datum>v.datum&&boek[p].datum<voor));
  const nog=(d=1)=>Array.from({length:x.s},(_,i)=>{const q=bijK.find(z=>z.set===i+1)||bijK.at(-1),n=q.reps+d;return q.reps<top?n:q.reps});
- if(v.pijn){const m=x.kg?minder(id,K):0;return uit('pijn',m,vol(lo),w+wat+' en dat deed pijn. '+(x.kg?'Daarom nu '+K_(m)+'. ':'')+'Voel je het weer, stop dan.',(x.kg?'<b>Volgende keer '+K_(m)+'.</b> ':'')+'Doet het dan weer pijn? Sla hem over en vraag Claude om een andere oefening.')}
+ if(v.pijn){const m=x.kg?minder(id,K):0;return uit('pijn',m,vol(lo),w+wat+' en dat deed pijn. '+(x.kg?'Daarom nu '+K_(m)+'. ':'')+'Voel je het weer, stop dan.',(x.kg?'<b>Volgende keer '+K_(m)+'.</b> ':'')+(x.kg?'Doet het dan weer pijn?':'Voel je het volgende keer weer?')+' Sla hem dan over en vraag Claude om een andere oefening.')}
  if(mis)return uit('gelijk',K,bekend?nog(0):vol(lo),w+C.wat+' was toen '+C.was[boek['check/'+v.datum].stand]+', dus er komt niks bij.'+(x.kg?' Pak '+K_(K)+'.':''),(x.kg?'<b>Volgende keer '+K_(K)+'.</b> ':'')+groot(C.wat)+' was niet goed, dus er komt niks bij.');
  if(nr(voor)-nr(v.datum)>=21&&x.kg){const m=minder(id,K);return uit('lichter',m,vol(lo),w+wat+'. Dat is even geleden, dus begin rustig met '+K_(m)+'.','')}
  if(!bekend){const g=v.gevoel; // alleen de eerste training
@@ -327,7 +328,7 @@ function advies(id,voor=iso()){
   if(g==='meer'&&!rustig)return uit('omhoog',op,vol(lo),w+wat+' en je kon meer. Daarom nu '+K_(op)+'.','<b>Volgende keer '+K_(op)+'.</b> Je kon meer.');
   if(g==='zwaar')return uit('lichter',af,vol(lo),w+wat+' en dat was te zwaar. Daarom nu '+K_(af)+'.','<b>Volgende keer '+K_(af)+'.</b> Dit was te zwaar.');
   return uit('gelijk',K,vol(lo),w+wat+'. Vul nu in hoeveel herhalingen je haalt.','<b>Volgende keer weer '+K_(K)+'.</b>')}
- if(!x.kg){if(r.length>=x.s&&r.every(q=>q.reps>=hi))return uit('omhoog',0,vol(hi),w+wat+'. Overal '+hi+' gehaald. Laat je benen nu in 3 tellen zakken, dan wordt hij zwaarder.','<b>Je haalde overal '+hi+'.</b> Laat je benen volgende keer in 3 tellen zakken, dan wordt hij zwaarder.');
+ if(!x.kg){const[nu,straks]=x.meer||['Doe ze nu extra langzaam, dan wordt hij zwaarder.','Doe ze volgende keer extra langzaam, dan wordt hij zwaarder.'];if(r.length>=x.s&&r.every(q=>q.reps>=hi))return uit('omhoog',0,vol(hi),w+wat+'. Overal '+hi+' gehaald. '+nu,'<b>Je haalde overal '+hi+'.</b> '+straks);
   const n=nog();return uit('gelijk',0,n,w+wat+'. Probeer nu '+rijtje(n)+'.','<b>Volgende keer '+rijtje(n)+'.</b>')}
  const som=bijK.reduce((s,q)=>s+q.reps,0),laag=Math.min(...bijK.map(q=>q.reps)),doel=top*x.s; // samen genoeg herhalingen en geen set onder het laagste aantal
  if(r.length>=x.s&&bijK.length>=Math.min(2,x.s)&&som>=top*bijK.length&&laag>=lo){
@@ -370,7 +371,7 @@ function werkHTML(id){const x=OEF[id],a=advies(id),l=boek[pad(id)],r=setsVan(l),
  const rijen=Array.from({length:x.s},(_,i)=>{const w=waarde(id,i,a);if(i===open)return paneel(id,i,w,a);const q=gedaan(id,i),t=[x.kg?KG(q?q.kg:w.kg):'',!q?w.reps:q.reps||''].filter(Boolean).join(' × ')+(x.kg?'':q&&!q.reps?'Gedaan':' keer');
   return q?`<button class="rij gedaan" data-id="${id}" data-wijzig="${i}"><i></i><span>Set ${i+1}</span><b>${t}</b>${beter(id,q)?`<em>${beter(id,q)}</em>`:''}<u>Wijzig</u></button>`:`<p class="rij"><i></i><span>Set ${i+1}</span><b>${t}</b></p>`}).join('');
  const weet=r.every(q=>q.reps>0);
- return `${af?'':`<p class="vorig">${a.zin}</p>`}${rijen}${dicht(id)&&!l?.pijn&&open<0&&r.length<x.s?`<div class="klein"><button data-id="${id}" data-wijzig="${r.length}">${r.length?'Nog een set':'Toch doen'}</button></div>`:''}${r.length?`<div class="uitslag" role="status">${af?`<p>${advies(id,morgen()).straks}${weet?'':' Weet je nog hoeveel herhalingen je deed? Tik op een set en vul het in, dan rekent de pagina ermee.'}</p>`:''}<button data-id="${id}" data-pijn="1" aria-pressed="${!!l.pijn}">${l.pijn?'Toch geen pijn':'Deed iets pijn?'}</button></div>`:''}`}
+ return `${af?'':`<p class="vorig">${a.zin}</p>`}${rijen}${dicht(id)&&!l?.pijn&&open<0&&r.length<x.s?`<div class="klein"><button data-id="${id}" data-wijzig="${r.length}">${r.length?'Nog een set':'Toch doen'}</button></div>`:''}${r.length?`<div class="uitslag" role="status">${af?`<p>${advies(id,morgen()).straks}${weet?'':' Weet je nog hoeveel herhalingen je deed? Tik op een set en vul het in, dan rekent de pagina ermee.'}</p>`:''}<button data-id="${id}" data-pijn="1" aria-pressed="${!!l.pijn}">${l.pijn?'Toch geen pijn':'Pijn bij of na deze oefening?'}</button></div>`:''}`}
 const tijd=s=>({45:'45 seconden',60:'1 minuut',75:'75 seconden',90:'anderhalve minuut',120:'2 minuten'})[s];
 // Zware oefeningen 2 minuten rust als je ze na elkaar doet, de rest 75 seconden.
 const alleen=x=>x.alleen||(x.zwaar?120:75);
