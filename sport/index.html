@@ -129,7 +129,7 @@ html.poort,html.poort body{overflow:hidden}
    Alles wat een app bewaart is een stuk met een pad, zoals week/2 of log/2027-01-01_benen.
    Het staat meteen op het toestel en gaat daarna naar de database. Zonder internet wacht het tot later. */
 const THUIS = (() => {
-  const TEST = window.THUIS_TEST || null, APP = 'sport', NAAM = 'Work-out', VERSIE = 'f30cb14ccb', TEMPO = 20000;
+  const TEST = window.THUIS_TEST || null, APP = 'sport', NAAM = 'Work-out', VERSIE = '501b3d984c', TEMPO = 20000;
   const API = TEST?.url || 'https://etifamdwqxjfaeaordlr.supabase.co/rest/v1/rpc/thuisapps', SLEUTEL = 'sb_publishable_t_6rQ-vNF0WcC9IOCBspEQ_R9harLx3';
   const lees = (k) => { try { return JSON.parse(localStorage.getItem('thuis-' + k)); } catch { return null; } };
   const bewaar = (k, x) => { try { if (x == null) localStorage.removeItem('thuis-' + k); else localStorage.setItem('thuis-' + k, JSON.stringify(x)); } catch { /* vol of dicht: dan alleen in het geheugen */ } };
@@ -269,7 +269,7 @@ const lees=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch{re
 const boek=THUIS.docs,schrijf=(pad,x)=>THUIS.zet(pad,x||null),tw=n=>String(n).padStart(2,'0'),iso=(d=new Date())=>d.getFullYear()+'-'+tw(d.getMonth()+1)+'-'+tw(d.getDate());
 function staat(){const e=$('sync');if(e)e.textContent=THUIS.wachten?'Bewaard op dit toestel. Zodra er verbinding is, gaat het door naar je logboek.':'Alles is bewaard. Claude kan het lezen als je \u201cNieuwe week\u201d zegt.'}
 // Per oefening: k sleutel, n naam, kort, app naam in de sportschool, kg startgewicht, per wat die kilo's zijn, s sets, r [laagste, hoogste] herhalingen, schat 1 als het gewicht een schatting is,
-// hoe stappen, why waarom, note extra uitleg, warm aantal lichte sets vooraf, kant label herhalingen, stap "dumbbell" of een getal (kleinste stap in kg, anders 2,5), zwaar 1 = 2 minuten rust na elkaar, alleen rust in seconden na elkaar.
+// hoe stappen, why waarom, note extra uitleg, warm aantal lichte sets vooraf, kant label herhalingen, stap "dumbbell" of een getal (kleinste stap in kg, anders 2,5; een kabel heeft 2.25), zwaar 1 = 2 minuten rust na elkaar, alleen rust in seconden na elkaar.
 // meer = [nu, volgende keer] wat je doet als een oefening zonder gewicht te makkelijk is. vanaf en tot zijn datums: zo kan een oefening er een keer of voortaan anders staan.
 // Per blok: o 1 of 2 oefeningen (2 wissel je af), r rust in seconden, extra = mag je overslaan, tip.
 let days={},OEF={},C=null,M=null;
@@ -304,11 +304,14 @@ const setsVan=l=>!l?[]:l.reeks?.length?l.reeks:Array.from({length:l.sets||0},(_,
 const rijtje=a=>a.length>1&&a.every(n=>n===a[0])?a.length+' keer '+a[0]:a.length>1?a.slice(0,-1).join(', ')+' en '+a.at(-1):String(a[0]);
 // Kleinste stap: dumbbells 1 kg tot en met 10 en daarna 2, anders wat er bij de oefening staat, of 2,5.
 const isDumb=id=>OEF[id].stap==='dumbbell',stap=(id,n,r)=>isDumb(id)?((r>0?n<10:n<=10)?1:2):OEF[id].stap||2.5;
+// De blokken van een kabel zijn 2,25 kg en staan afgerond op de machine: 15,8, 18, 20,3, 22,5. Daarom gaat een stap daar altijd naar het blok erboven of eronder.
+const blokken=id=>OEF[id].stap===2.25,blok=n=>Math.max(0,Math.round(n*22.5)/10);
+function schuif(id,kg,n){if(!blokken(id))return rond(Math.max(0,kg+n*stap(id,kg,n)));const q=kg/2.25,h=Math.round(q);return blok(Math.abs(q-h)<.1?h+n:n>0?Math.ceil(q)+n-1:Math.floor(q)+n+1)}
 // Hoeveel herhalingen haal je naar verwachting met een ander gewicht (formule van Epley).
 const haalt=(kg,reps,naar)=>Math.floor((kg*(1+reps/30)/naar-1)*30+1e-6),klem=(n,a,b)=>Math.max(a,Math.min(b,n));
 // Bij lichte gewichten is de volgende stap groot. Dan moet je eerst meer herhalingen halen, anders val je na de stap te ver terug.
-const topVan=(id,kg)=>{const[lo,hi]=OEF[id].r;return kg>0?Math.max(hi,Math.ceil((1+stap(id,kg,1)/kg)*(29+lo)-30-1e-6)):hi};
-const minder=(id,kg)=>{const s=stap(id,kg,-1);return rond(Math.max(0,kg-Math.max(s,Math.round(kg*.1/s)*s)))};
+const topVan=(id,kg)=>{const[lo,hi]=OEF[id].r;return kg>0?Math.min(hi+10,Math.max(hi,Math.ceil(schuif(id,kg,1)/kg*(29+lo)-30-1e-6))):hi};
+const minder=(id,kg)=>{const s=stap(id,kg,-1),n=Math.max(1,Math.round(kg*.1/s));return blokken(id)?schuif(id,kg,-n):rond(Math.max(0,kg-n*s))};
 const gevoelig=id=>!!C&&Object.values(C.tips).some(t=>id in t),misOp=d=>{const g=C&&boek['check/'+d]?.stand;return g==='stijf'||g==='pijn'};
 // Wat pak je vandaag? Kijkt naar de laatste keer voor die dag. Nooit meer dan 1 stap erbij.
 function advies(id,voor=iso()){
@@ -317,7 +320,7 @@ function advies(id,voor=iso()){
  if(!v){const kg=store[id]?.kg??x.kg;return uit('start',kg,vol(lo),!x.kg?'Doe er zoveel als netjes lukt en vul het in.':(kg!==x.kg?'Dit gewicht heb je zelf ingevuld.':x.schat?'Dit gewicht is een schatting.':'Dit gewicht komt uit je app.')+' Gaat het veel te makkelijk of te zwaar, dan past je volgende set zich aan.','')}
  const mis=gevoelig(id)&&misOp(v.datum),basis=mis&&eerder.filter(l=>!misOp(l.datum)).at(-1)||v,r=setsVan(basis),K=r.at(-1).kg,bekend=r.every(q=>q.reps>0),top=topVan(id,K);
  const zelfde=r.every(q=>q.kg===K),wat=!bekend?K_(K):!x.kg?rijtje(r.map(q=>q.reps)):zelfde?K_(K)+', '+rijtje(r.map(q=>q.reps)):r.map(q=>nl(q.kg)+' × '+q.reps).join(', ');
- const w='Vorige keer, '+kd(v.datum)+': ',bijK=r.filter(q=>q.kg===K),op=rond(K+stap(id,K,1)),af=rond(Math.max(0,K-stap(id,K,-1)));
+ const w='Vorige keer, '+kd(v.datum)+': ',bijK=r.filter(q=>q.kg===K),op=schuif(id,K,1),af=schuif(id,K,-1);
  const rustig=mis||gevoelig(id)&&(voor===iso()&&nuCheck()==='stijf'||Object.keys(boek).some(p=>p.startsWith('check/')&&boek[p]?.stand==='pijn'&&boek[p].datum>v.datum&&boek[p].datum<voor));
  const nog=(d=1)=>Array.from({length:x.s},(_,i)=>{const q=bijK.find(z=>z.set===i+1)||bijK.at(-1),n=q.reps+d;return q.reps<top?n:q.reps});
  if(v.pijn){const m=x.kg?minder(id,K):0;return uit('pijn',m,vol(lo),w+wat+' en dat deed pijn. '+(x.kg?'Daarom nu '+K_(m)+'. ':'')+'Voel je het weer, stop dan.',(x.kg?'<b>Volgende keer '+K_(m)+'.</b> ':'')+(x.kg?'Doet het dan weer pijn?':'Voel je het volgende keer weer?')+' Sla hem dan over en vraag Claude om een andere oefening.')}
@@ -354,11 +357,11 @@ function waarde(id,i,a){const x=OEF[id],q=gedaan(id,i),c=conc(id,i);if(q)return{
  let kg=a.kg,reps=a.reps[i],hint='';if(nuCheck()==='stijf'&&C.minder?.[id])kg=Math.max(0,kg-C.minder[id]);
  const v=setsVan(boek[pad(id)]).filter(z=>z.set<=i).at(-1);
  if(v&&x.kg){if(v.kg!==kg){kg=v.kg;reps=x.r[0]}const top=topVan(id,v.kg);
-  if(v.reps>0&&v.reps<x.r[0]-2){kg=rond(Math.max(0,v.kg-stap(id,v.kg,-1)));reps=x.r[0];hint='Dat was te zwaar. Daarom nu '+KG(kg)+'.'}
-  else if(v.reps>=top+3&&!(gevoelig(id)&&nuCheck()!=='goed'&&nuCheck())){kg=rond(v.kg+stap(id,v.kg,1));reps=x.r[0];hint='Dat ging makkelijk. Daarom nu '+KG(kg)+'.'}}
+  if(v.reps>0&&v.reps<x.r[0]-2){kg=schuif(id,v.kg,-1);reps=x.r[0];hint='Dat was te zwaar. Daarom nu '+KG(kg)+'.'}
+  else if(v.reps>=top+3&&!(gevoelig(id)&&nuCheck()!=='goed'&&nuCheck())){kg=schuif(id,v.kg,1);reps=x.r[0];hint='Dat ging makkelijk. Daarom nu '+KG(kg)+'.'}}
  return{kg:c.kg??kg,reps:c.reps??reps,hint:c.kg==null?hint:'',weet:true}}
 // Lichte sets vooraf. In een blok om en om doe je ze voor allebei tegelijk, voor je begint.
-const licht=(id,kg)=>{const n=OEF[id].warm;if(!n||!kg)return'';const s=isDumb(id)?kg<=10?1:2:5,r=f=>KG(Math.max(s,Math.round(kg*f/s)*s));return n>1?`10 keer met ${r(.5)} en 5 keer met ${r(.75)}`:`10 keer met ${r(.55)}`};
+const licht=(id,kg)=>{const n=OEF[id].warm;if(!n||!kg)return'';const s=isDumb(id)?kg<=10?1:2:blokken(id)?2.25:5,r=f=>{const k=Math.max(1,Math.round(kg*f/s));return KG(blokken(id)?blok(k):k*s)};return n>1?`10 keer met ${r(.5)} en 5 keer met ${r(.75)}`:`10 keer met ${r(.55)}`};
 function opwarm(id,kg){const x=OEF[id],b=days[x.dag].b[x.blok],m=b.o.length>1&&!los(x.dag,x.blok)&&b.o.find(y=>y.k!==x.k),mid=m&&x.dag+'-'+m.k,e=licht(id,kg);
  if(m&&setsVan(boek[pad(mid)]).length)return'';const z=m&&b.o[0].k===x.k?licht(mid,advies(mid).kg):'';
  return!e&&!z?'':'Eerst opwarmen: '+[e,z&&m.kort.toLowerCase()+' '+z].filter(Boolean).join(', dan ')+'.'}
@@ -485,7 +488,7 @@ $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.
  if(q.meld)return meldKnop(q.meld);
  if(q.piep){zet('train-instel',{...lees('train-instel'),stil:piepAan()});b.setAttribute('aria-pressed',piepAan());b.textContent=piepAan()?'Piep staat aan':'Piep staat uit';if(piepAan()){wek();piep()}return}
  if(q.los){const i=+q.i;zetLos(q.los,i,!los(q.los,i));$('blok-'+i).querySelector('.bkop').innerHTML=kop(q.los,days[q.los].b[i],i);days[q.los].b[i].o.forEach(x=>ververs(q.los+'-'+x.k));$('blok-'+i).querySelector('.bkop button').focus({preventScroll:true});return}
- if(q.stap){const f=$(q.v+'-'+id),n=getal(f.value)||0,r=+q.stap,w=q.v==='kg'?rond(Math.max(0,n+r*stap(id,n,r))):Math.max(1,Math.round(n)+r);f.value=nl(w);return onthoud(id,+q.i,q.v,w)}
+ if(q.stap){const f=$(q.v+'-'+id),n=getal(f.value)||0,r=+q.stap,w=q.v==='kg'?schuif(id,n,r):Math.max(1,Math.round(n)+r);f.value=nl(w);return onthoud(id,+q.i,q.v,w)}
  if(q.klaar)return tik(id,+q.klaar);
  if(q.wijzig){bewerk[id]=+q.wijzig;ververs(id);$('re-'+id)?.closest('.nu').querySelector('.gereed').focus({preventScroll:true});return}
  if(q.terug){zetConc(id,bewerk[id]);delete bewerk[id];return ververs(id)}
