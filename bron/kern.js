@@ -51,12 +51,15 @@ function nachtjes(k, d) {
 }
 
 /* ---- verbinding ---- */
+/* Staat het scherm echt aan, dan tekent het elk beeld opnieuw. Het bord vertelt dat mee als het gegevens ophaalt: zo is in het logboek te zien of de tablet 's avonds uitgaat. */
+var beeldOp = 0, beeldVraag = false;
+function kijkScherm() { if (beeldVraag || !window.requestAnimationFrame) return; beeldVraag = true; requestAnimationFrame(function () { beeldVraag = false; beeldOp = Date.now(); }); }
 function roep(doe, data) {
   var ctl = window.AbortController ? new AbortController() : null;
   var t = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
   return fetch(INST.url, {
     method: 'POST', cache: 'no-store', signal: ctl ? ctl.signal : undefined,
-    headers: { apikey: INST.sleutel, 'Content-Type': 'application/json' },
+    headers: { apikey: INST.sleutel, 'Content-Type': 'application/json', 'X-Client-Info': 'thuisbord/' + INST.versie + (S && S.rol !== 'ouder' ? ' scherm-' + (Date.now() - beeldOp < 5e3 ? 'aan' : 'uit') : '') },
     body: JSON.stringify({ p_code: code, p_doe: doe, p_data: data || {} })
   }).then(function (r) {
     return r.text().then(function (x) {

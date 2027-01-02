@@ -16,7 +16,7 @@ function begin(c) {
 var volgende = 0;
 function hartslag() {
   if (!code || !S) return;
-  if (rol() === 'bord') bordHartslag();
+  if (rol() === 'bord') { kijkScherm(); bordHartslag(); }
   if (Date.now() < volgende || document.hidden) return;
   var t = nu().tijd, slaapt = rol() === 'bord' && (t >= '21:30' || t < S.tijden.ochtend_van);
   volgende = Date.now() + (slaapt ? 12e4 : 1e4);
